@@ -11,6 +11,9 @@ interface MaintenanceStatus {
   sbom_generated_at: string | null;
   security_status: string;
   signing_status: string;
+  last_successful_release?: { version: string; timestamp: string; status: string } | null;
+  last_failed_update?: { version: string; timestamp: string; reason: string } | null;
+  rollback_history?: Array<{ timestamp: string; action: string; reason: string }>;
   feed_vs_software_separated: boolean;
 }
 
@@ -51,7 +54,8 @@ export function MaintenanceView() {
           <div>
             <div className="muted">SECURITY SCAN</div>
             <div>
-              <StatusBadge state="healthy" /> <span>{d.security_status}</span>
+              <StatusBadge state={d.security_status.includes("not_run") ? "not_run" : "healthy"} />{" "}
+              <span>{d.security_status}</span>
             </div>
           </div>
         </div>
@@ -68,6 +72,21 @@ export function MaintenanceView() {
           </div>
           <div>
             <strong>Signing & Trust Chain:</strong> {d.signing_status}
+          </div>
+          <div>
+            <strong>Last Successful Release:</strong>{" "}
+            {d.last_successful_release
+              ? `v${d.last_successful_release.version} (${d.last_successful_release.status}) @ ${new Date(d.last_successful_release.timestamp).toLocaleString()}`
+              : "None recorded"}
+          </div>
+          <div>
+            <strong>Last Failed Update Gate:</strong>{" "}
+            {d.last_failed_update
+              ? `${d.last_failed_update.version} — ${d.last_failed_update.reason}`
+              : "None"}
+          </div>
+          <div>
+            <strong>Rollback Events:</strong> {d.rollback_history?.length ?? 0}
           </div>
           <div>
             <strong>Feed vs Software Isolation:</strong>{" "}
