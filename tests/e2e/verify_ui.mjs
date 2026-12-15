@@ -31,6 +31,12 @@ await page.click('button[type="submit"]');
 
 await page.waitForSelector("text=Command Center", { timeout: 10000 });
 await page.waitForSelector("text=CERT Polska Warning List", { timeout: 10000 });
+// Ensure Mocha Light first, then toggle to Obsidian Dark
+const initialTheme = await page.getAttribute("html", "data-theme");
+if (initialTheme === "obsidian-dark") {
+  await page.click('button[aria-label="Toggle theme"]');
+  await page.waitForTimeout(200);
+}
 await page.screenshot({ path: path.join(outDir, "01_command_center_mocha_light.png") });
 
 // Lookup 1.10.16.42
@@ -44,10 +50,18 @@ await page.waitForTimeout(250);
 const themeAttr = await page.getAttribute("html", "data-theme");
 if (themeAttr !== "obsidian-dark") throw new Error(`Expected obsidian-dark, got ${themeAttr}`);
 
-// Navigate to Feed Center & Automation Center
+// Navigate to Feed Center, Detection Center & Maintenance
 await page.click("text=Feed Center");
 await page.waitForSelector("text=CERT Polska Warning List", { timeout: 10000 });
 await page.screenshot({ path: path.join(outDir, "03_feed_center_obsidian_dark.png") });
+
+await page.click("text=Detection Center");
+await page.waitForSelector("text=Validate & Save Draft", { timeout: 10000 });
+await page.screenshot({ path: path.join(outDir, "04_detection_center_obsidian_dark.png") });
+
+await page.click("text=Maintenance");
+await page.waitForSelector("text=INSTALLED VERSION", { timeout: 10000 });
+await page.screenshot({ path: path.join(outDir, "05_maintenance_obsidian_dark.png") });
 
 // Test Ctrl+K Command Palette & Escape
 await page.keyboard.press("Control+k");

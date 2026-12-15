@@ -4,6 +4,12 @@ import { StatusBadge } from "../components/StatusBadge";
 
 interface CoverageResp {
   observable_counts: Record<string, number>;
+  breakdown?: {
+    live_active_iocs: number;
+    historical_research_iocs: number;
+    context_only_records: number;
+    total_unique_observables: number;
+  };
   coverage_gaps: Record<string, string>;
 }
 
@@ -43,6 +49,28 @@ export function CommandCenterView({ onQuickLookup }: { onQuickLookup: (q: string
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
+        {coverage.data?.breakdown && (
+          <>
+            <div className="card">
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>LIVE ACTIVE IOCs</div>
+              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6, color: "var(--status-malicious)" }}>
+                {coverage.data.breakdown.live_active_iocs.toLocaleString()}
+              </div>
+            </div>
+            <div className="card">
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>HISTORICAL RESEARCH</div>
+              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>
+                {coverage.data.breakdown.historical_research_iocs.toLocaleString()}
+              </div>
+            </div>
+            <div className="card">
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>CONTEXT-ONLY</div>
+              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6, color: "var(--status-context)" }}>
+                {coverage.data.breakdown.context_only_records.toLocaleString()}
+              </div>
+            </div>
+          </>
+        )}
         {Object.entries(counts).map(([obsType, total]) => (
           <div className="card" key={obsType}>
             <div style={{ fontSize: 12, color: "var(--text-muted)", textTransform: "uppercase" }}>

@@ -14,15 +14,18 @@ import {
   Network,
   Search,
   Share2,
+  Shield,
   ShieldCheck,
   Sun,
   Workflow,
+  Wrench,
 } from "lucide-react";
 import { apiFetch, AuthMeResponse, setCsrfToken } from "../api/client";
 import { SentinelLogo } from "../components/SentinelLogo";
 import { AdminView } from "../features/AdminView";
 import { AutomationView } from "../features/AutomationView";
 import { CommandCenterView } from "../features/CommandCenterView";
+import { DetectionCenterView } from "../features/DetectionCenterView";
 import { ExplorerView } from "../features/ExplorerView";
 import { FeedCenterView } from "../features/FeedCenterView";
 import { IntegrationHubView } from "../features/IntegrationHubView";
@@ -30,6 +33,7 @@ import { InvestigationsView } from "../features/InvestigationsView";
 import { LogAnalyzerView } from "../features/LogAnalyzerView";
 import { LoginView } from "../features/LoginView";
 import { LookupView } from "../features/LookupView";
+import { MaintenanceView } from "../features/MaintenanceView";
 import { SmartPasteView } from "../features/SmartPasteView";
 import { VulnIntelView } from "../features/VulnIntelView";
 import { WatchlistsView } from "../features/WatchlistsView";
@@ -45,6 +49,8 @@ type TabKey =
   | "automation"
   | "integrations"
   | "vulns"
+  | "detection"
+  | "maintenance"
   | "feeds"
   | "admin";
 
@@ -143,7 +149,9 @@ export function App() {
     { key: "automation", label: t("nav_automation"), icon: <Workflow size={16} /> },
     { key: "integrations", label: t("nav_integrations"), icon: <Share2 size={16} /> },
     { key: "vulns", label: t("nav_intel_graph"), icon: <Network size={16} /> },
+    { key: "detection", label: "Detection Center", icon: <Shield size={16} /> },
     { key: "feeds", label: t("nav_feeds"), icon: <Database size={16} /> },
+    { key: "maintenance", label: "Maintenance", icon: <Wrench size={16} /> },
     { key: "admin", label: t("nav_admin"), icon: <ShieldCheck size={16} /> },
   ];
 
@@ -221,7 +229,9 @@ export function App() {
         {tab === "automation" && <AutomationView userRole={me.user.role} />}
         {tab === "integrations" && <IntegrationHubView userRole={me.user.role} />}
         {tab === "vulns" && <VulnIntelView />}
+        {tab === "detection" && <DetectionCenterView userRole={me.user.role} />}
         {tab === "feeds" && <FeedCenterView userRole={me.user.role} />}
+        {tab === "maintenance" && <MaintenanceView />}
         {tab === "admin" && <AdminView userRole={me.user.role} />}
       </main>
 

@@ -450,3 +450,19 @@ class Relationship(Base):
     valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class DetectionRule(Base):
+    __tablename__ = "detection_rules"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    rule_format: Mapped[str] = mapped_column(String(16), nullable=False)  # sigma | yara
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    author: Mapped[str] = mapped_column(String(128), default="local-soc", nullable=False)
+    license_name: Mapped[str] = mapped_column(String(64), default="DRL-1.1", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="draft", nullable=False)  # draft | approved
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    validation_ok: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

@@ -11,7 +11,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from sentinel.api.routes_automation import router as automation_router
+from sentinel.api.routes_detection import router as detection_router
 from sentinel.api.routes_intel import router as intel_router
+from sentinel.api.routes_taxii import router as taxii_router
 from sentinel.api.routes_velocity import router as velocity_router
 from sentinel.api.schemas import (
     BulkLookupRequest,
@@ -338,8 +340,44 @@ def create_app() -> FastAPI:
             .order_by(Observable.obs_type.asc())
         ).all()
         counts = {obs_type: count for obs_type, count in rows}
+
+        live_active_iocs = (
+            db.scalar(
+                select(func.count(func.distinct(EvidenceCurrent.observable_id)))
+                .join(Source, Source.id == EvidenceCurrent.source_id)
+                .where(
+                    Source.is_context_only.is_(False),
+                    Source.is_historical_only.is_(False),
+                    EvidenceCurrent.state == "active",
+                )
+            )
+            or 0
+        )
+        historical_iocs = (
+            db.scalar(
+                select(func.count(func.distinct(EvidenceCurrent.observable_id)))
+                .join(Source, Source.id == EvidenceCurrent.source_id)
+                .where(Source.is_historical_only.is_(True))
+            )
+            or 0
+        )
+        context_only_records = (
+            db.scalar(
+                select(func.count(func.distinct(EvidenceCurrent.observable_id)))
+                .join(Source, Source.id == EvidenceCurrent.source_id)
+                .where(Source.is_context_only.is_(True))
+            )
+            or 0
+        )
+
         return {
             "observable_counts": counts,
+            "breakdown": {
+                "live_active_iocs": live_active_iocs,
+                "historical_research_iocs": historical_iocs,
+                "context_only_records": context_only_records,
+                "total_unique_observables": sum(counts.values()),
+            },
             "coverage_gaps": {
                 "active_malware_hash": "Historical ESET research only; live malware hash feed (ThreatFox/MalwareBazaar) requires Auth-Key & commercial approval (BLOCKED_EXTERNAL)",
                 "active_phishing_url": "Domain-level phishing via CERT Polska is live; live URL feed (URLhaus/USOM) requires approval (BLOCKED_EXTERNAL)",
@@ -368,5 +406,7 @@ def create_app() -> FastAPI:
     app.include_router(velocity_router)
     app.include_router(automation_router)
     app.include_router(intel_router)
+    app.include_router(detection_router)
+    app.include_router(taxii_router)
 
     return app

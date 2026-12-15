@@ -50,3 +50,8 @@ This map documents the real implemented call chains, file paths, side effects, a
 ## 7. Login -> Session -> RBAC -> Audit
 - **Auth**: `src/sentinel/auth/session.py::authenticate_user` (Argon2id via `passwords.py`, 5-attempt lockout) -> `create_user_session` (HttpOnly, SameSite=Lax cookie + `csrf_token`) -> `get_current_user` (Bearer `ServiceToken` or Cookie + `X-CSRF-Token`) -> `require_role`.
 - **Audit**: `src/sentinel/audit/logger.py::append_audit_log` (row-locked `FOR UPDATE` SHA-256 hash chain).
+
+## 8. Detection Center, TAXII 2.1 & Maintenance (Ascension Additions)
+- **Detection Rules**: `src/sentinel/api/routes_detection.py::create_detection_rule` -> `validate_detection_rule` (Sigma YAML / YARA syntax) -> `approve_detection_rule` (Lead/Admin) -> `export_detection_rule`.
+- **TAXII 2.1**: `src/sentinel/api/routes_taxii.py` (`/api/v1/taxii2/` discovery, collections, objects) -> calls `query_export_eligible_claims` + `render_export(..., "stix2")`.
+- **Maintenance**: `src/sentinel/api/routes_detection.py::get_maintenance_status` reads `evidence/phase06/sbom.cdx.json` and reports version, Renovate policy, and signing status.

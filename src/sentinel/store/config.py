@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     oidc_redirect_uri: str = "http://127.0.0.1:18400/api/v1/auth/oidc/callback"
 
     egress_proxy: str = ""
-    fetch_timeout_seconds: int = 20
-    max_feed_bytes: int = 52_428_800  # 50 MiB
+    fetch_timeout_seconds: int = 45
+    max_feed_bytes: int = 104_857_600  # 100 MiB
 
     smtp_host: str = ""
     smtp_port: int = 587
