@@ -1,6 +1,6 @@
-# Sentinel Execution Trace — 10 Core Call Chains
+# OCT (Codebase: `sentinel`) — Execution Trace (10 Core Call Chains)
 
-This document traces the exact runtime call chains for technical code walkthroughs.
+This document traces the exact runtime call chains of **OCT** (internal Python package `src/sentinel/`) for technical code walkthroughs.
 
 ## 1. User Queries an IOC (`POST /api/v1/lookup`)
 - **Entry:** `src/sentinel/api/app.py::api_lookup(body: LookupRequest, db: Session, _user: User)`

@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import {
   Settings2,
@@ -30,7 +31,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { apiFetch, AuthMeResponse, setCsrfToken } from "../api/client";
-import { SentinelLogo } from "../components/SentinelLogo";
+import { OctLogo } from "../components/OctLogo";
 import { AdminView } from "../features/AdminView";
 import { AutomationView } from "../features/AutomationView";
 import { CommandCenterView } from "../features/CommandCenterView";
@@ -89,8 +90,6 @@ export function App() {
         setMe(res);
         if (res.preferences.theme === "obsidian-dark")
           setTheme("obsidian-dark");
-        if (res.preferences.language)
-          void i18n.changeLanguage(res.preferences.language);
       })
       .catch(() => setMe(null))
       .finally(() => setAuthChecked(true));
@@ -124,7 +123,7 @@ export function App() {
     () =>
       qc.getMutationCache().subscribe((event) => {
         if (event.type === "updated" && event.action.type === "error")
-          setNotice("Action failed. Check access and try again.");
+          setNotice(copy("Action failed. Check access and try again."));
       }),
     [qc],
   );
@@ -132,7 +131,9 @@ export function App() {
     () =>
       qc.getQueryCache().subscribe((event) => {
         if (event.type === "updated" && event.action.type === "error")
-          setNotice("Unable to load data. " + event.action.error.message);
+          setNotice(
+            copy("Unable to load data.") + " " + event.action.error.message,
+          );
       }),
     [qc],
   );
@@ -160,26 +161,35 @@ export function App() {
         method: "PUT",
         body: JSON.stringify({
           theme: next,
-          language: i18n.language === "tr" ? "tr" : "en",
+          language: localStorage.getItem("oct.language")
+            ? i18n.language === "tr"
+              ? "tr"
+              : "en"
+            : me.preferences.language,
           density: "comfortable",
         }),
-      }).catch(() => setNotice("Preference could not be saved"));
+      }).catch(() => setNotice(copy("Preference could not be saved")));
     }
   }
 
   function toggleLang() {
     const next = i18n.language === "tr" ? "en" : "tr";
+    localStorage.setItem("oct.language", next);
     void i18n.changeLanguage(next);
     if (me) {
       void apiFetch("/auth/preferences", {
         method: "PUT",
         body: JSON.stringify({ theme, language: next, density: "comfortable" }),
-      }).catch(() => setNotice("Preference could not be saved"));
+      }).catch(() => setNotice(copy("Preference could not be saved")));
     }
   }
 
   const themeToggle = (
-    <button className="icon" onClick={toggleTheme} aria-label="Toggle theme">
+    <button
+      className="icon"
+      onClick={toggleTheme}
+      aria-label={copy("Toggle theme")}
+    >
       {theme === "mocha-light" ? <Moon size={18} /> : <Sun size={18} />}
     </button>
   );
@@ -194,7 +204,14 @@ export function App() {
   if (!me) {
     return (
       <LoginView
-        themeToggle={themeToggle}
+        themeToggle={
+          <div className="row">
+            <Button onClick={toggleLang}>
+              {i18n.language === "tr" ? "English" : "Türkçe"}
+            </Button>
+            {themeToggle}
+          </div>
+        }
         onSuccess={(userMe) => {
           setMe(userMe);
           if (userMe.preferences.theme === "obsidian-dark")
@@ -254,21 +271,29 @@ export function App() {
       },
       {
         key: "detection",
-        label: "Detection Center",
+        label: copy("Detection Center"),
         icon: <Shield size={16} />,
       },
       { key: "feeds", label: t("nav_feeds"), icon: <Database size={16} /> },
-      { key: "maintenance", label: "Maintenance", icon: <Wrench size={16} /> },
+      {
+        key: "maintenance",
+        label: copy("Maintenance"),
+        icon: <Wrench size={16} />,
+      },
       { key: "admin", label: t("nav_admin"), icon: <ShieldCheck size={16} /> },
       {
         key: "gallery",
-        label: "Design System",
+        label: copy("Design System"),
         icon: <PanelsTopLeft size={16} />,
       },
     ];
   const current = navItems.find((item) => item.key === tab)!;
   const group = (index: number) =>
-    index < 4 ? "Intelligence" : index < 11 ? "Operations" : "System";
+    index < 4
+      ? copy("Intelligence")
+      : index < 11
+        ? copy("Operations")
+        : copy("System");
   const go = (key: TabKey) => {
     setTab(key);
     setDrawer(false);
@@ -276,7 +301,7 @@ export function App() {
     setPaletteQuery("");
   };
   const navigation = (
-    <nav aria-label="Primary Navigation">
+    <nav aria-label={copy("Primary Navigation")}>
       {navItems.map((item, index) => (
         <div key={item.key}>
           {[0, 4, 11].includes(index) && <small>{group(index)}</small>}
@@ -296,8 +321,8 @@ export function App() {
     <div className="app-shell">
       <aside>
         <div className="brand">
-          <SentinelLogo />
-          Sentinel
+          <OctLogo />
+          OCT
         </div>
         {navigation}
         <div className="profile">
@@ -305,7 +330,7 @@ export function App() {
             <b>{me.user.username[0]}</b>
             <span>
               {me.user.username}
-              <em>{me.user.role}</em>
+              <em>{copy(me.user.role)}</em>
             </span>
           </button>
           <button
@@ -321,7 +346,7 @@ export function App() {
         <header className="topbar">
           <button
             className="icon mobile"
-            aria-label="Menu"
+            aria-label={copy("Menu")}
             onClick={() => setDrawer(true)}
           >
             <PanelLeft size={18} />
@@ -333,12 +358,12 @@ export function App() {
           </div>
           <button className="finder" onClick={() => setPaletteOpen(true)}>
             <Search size={16} />
-            Quick lookup <kbd>Ctrl K</kbd>
+            {copy("Quick lookup")} <kbd>Ctrl K</kbd>
           </button>
           {themeToggle}
           <button
             className="icon"
-            aria-label="Settings"
+            aria-label={copy("Settings")}
             onClick={() => setSettings(true)}
           >
             <Settings2 size={18} />
@@ -384,7 +409,7 @@ export function App() {
         </main>
       </div>
       {drawer && (
-        <Modal title="Sentinel" close={() => setDrawer(false)}>
+        <Modal title="OCT" close={() => setDrawer(false)}>
           {navigation}
           <Button
             onClick={() => {
@@ -397,22 +422,26 @@ export function App() {
         </Modal>
       )}
       {settings && (
-        <Modal title="Settings" close={() => setSettings(false)}>
+        <Modal title={copy("Settings")} close={() => setSettings(false)}>
           <p>
-            {me.user.username} · {me.user.role}
+            {me.user.username} · {copy(me.user.role)}
           </p>
           <div className="between">
-            {theme === "mocha-light" ? "Mocha Light" : "Obsidian Dark"}
+            {theme === "mocha-light"
+              ? copy("Mocha Light")
+              : copy("Obsidian Dark")}
             {themeToggle}
           </div>
           <div className="between">
-            Language
-            <Button onClick={toggleLang}>{i18n.language.toUpperCase()}</Button>
+            {copy("Language")}
+            <Button onClick={toggleLang}>
+              {i18n.language === "tr" ? "Türkçe → English" : "English → Türkçe"}
+            </Button>
           </div>
         </Modal>
       )}
       {paletteOpen && (
-        <Modal title="Quick lookup" close={() => setPaletteOpen(false)}>
+        <Modal title={copy("Quick lookup")} close={() => setPaletteOpen(false)}>
           <form
             className="row"
             onSubmit={(e) => {
@@ -425,18 +454,20 @@ export function App() {
             }}
           >
             <input
-              aria-label="Quick lookup"
+              aria-label={copy("Quick lookup")}
               className="input mono"
-              placeholder="IP, domain, URL, hash, CVE…"
+              placeholder={copy("IP, domain, URL, hash, CVE…")}
               value={paletteQuery}
               onChange={(e) => setPaletteQuery(e.target.value)}
             />
-            <Button primary>Lookup</Button>
+            <Button primary>{copy("Lookup")}</Button>
           </form>
           <nav>
             {navItems
               .filter((item) =>
-                item.label.toLowerCase().includes(paletteQuery.toLowerCase()),
+                item.label
+                  .toLocaleLowerCase(i18n.language)
+                  .includes(paletteQuery.toLocaleLowerCase(i18n.language)),
               )
               .slice(0, 5)
               .map((item) => (

@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { DataTable } from "../components/DataTable";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -44,23 +45,24 @@ export function VulnIntelView() {
   return (
     <div className="stack">
       <div>
-        <h2>Vulnerability Intelligence & Evidence Graph</h2>
+        <h2>{copy("Vulnerability Intelligence & Evidence Graph")}</h2>
         <p>
-          CISA KEV & FIRST EPSS context (excluded from IOC counts). Graph
-          bounded to 500 nodes.
+          {copy(
+            "CISA KEV & FIRST EPSS context (excluded from IOC counts). Graph bounded to 500 nodes.",
+          )}
         </p>
       </div>
 
       <div className="card row">
         <input
           className="input mono"
-          placeholder="Search CVE-2024-..."
+          placeholder={copy("Search CVE-2024-...")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
         <span className="muted">
-          Graph Nodes: {graph.data?.nodes.length || 0} · Edges:{" "}
-          {graph.data?.edges.length || 0}
+          {copy("Graph Nodes:")} {graph.data?.nodes.length || 0}{" "}
+          {copy("· Edges:")} {graph.data?.edges.length || 0}
         </span>
       </div>
 
@@ -69,9 +71,9 @@ export function VulnIntelView() {
           <thead>
             <tr>
               <th>CVE</th>
-              <th>Source</th>
-              <th>Label</th>
-              <th>Details</th>
+              <th>{copy("Source")}</th>
+              <th>{copy("Label")}</th>
+              <th>{copy("Details")}</th>
             </tr>
           </thead>
           <tbody>

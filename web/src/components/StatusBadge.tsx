@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -16,7 +17,7 @@ export function StatusBadge({ state }: StatusBadgeProps) {
     return (
       <span className="badge" data-tone="malicious">
         <ShieldAlert size={13} aria-hidden="true" />
-        {state}
+        {copy(state)}
       </span>
     );
   }
@@ -29,7 +30,7 @@ export function StatusBadge({ state }: StatusBadgeProps) {
     return (
       <span className="badge" data-tone="suspicious">
         <AlertTriangle size={13} aria-hidden="true" />
-        {state}
+        {copy(state)}
       </span>
     );
   }
@@ -37,7 +38,7 @@ export function StatusBadge({ state }: StatusBadgeProps) {
     return (
       <span className="badge" data-tone="healthy">
         <CheckCircle2 size={13} aria-hidden="true" />
-        {state}
+        {copy(state)}
       </span>
     );
   }
@@ -45,14 +46,14 @@ export function StatusBadge({ state }: StatusBadgeProps) {
     return (
       <span className="badge" data-tone="context">
         <Info size={13} aria-hidden="true" />
-        {state}
+        {copy(state)}
       </span>
     );
   }
   return (
     <span className="badge" data-tone="unknown">
       <HelpCircle size={13} aria-hidden="true" />
-      {state}
+      {copy(state)}
     </span>
   );
 }

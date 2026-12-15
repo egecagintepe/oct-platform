@@ -1,4 +1,4 @@
-/* Sentinel Theme Tokens — Mocha Light & Obsidian Dark */
+/* OCT Theme Tokens — Mocha Light & Obsidian Dark */
 :root,
 [data-theme="mocha-light"] {
   --bg-canvas: #f7f6f3;
@@ -110,4 +110,11 @@
   --wordmark: 29px;
   --overlay-blur: 5px;
   --rise: 7px;
+}
+
+:root {
+  --settle: 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: 420ms cubic-bezier(0.2, 0.82, 0.32, 1.14);
+  --lens-size: clamp(128px, 16vw, 196px);
+  --dial-size: clamp(120px, 11vw, 168px);
 }

@@ -150,7 +150,8 @@ aside {
   padding: 0 var(--space-4);
 }
 .brand {
-  font-size: var(--wordmark);
+  font: 650 var(--metric)/1 var(--sans);
+  letter-spacing: .1em;
   padding: var(--space-6) var(--space-3);
 }
 .brand svg,
@@ -425,7 +426,7 @@ td .btn {
 }
 .bar {
   display: grid;
-  grid-template-columns: 8em 1fr 6em;
+  grid-template-columns: minmax(0, 1.25fr) 1fr 5em;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--caption);
@@ -567,9 +568,7 @@ dialog .card {
   .metrics strong {
     font-size: var(--metric);
   }
-  .bar {
-    grid-template-columns: 6em 1fr 5em;
-  }
+
   .topbar {
     gap: var(--space-1);
   }
@@ -689,4 +688,176 @@ body:has(dialog[open]) {
 :where(input, textarea)::placeholder {
   color: var(--text-muted);
   opacity: 1;
+}
+
+.chart {
+  container-type: inline-size;
+}
+.distribution {
+  display: grid;
+  grid-template-columns: var(--dial-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+.dial {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--accent-primary);
+}
+.dial svg {
+  width: 100%;
+  height: auto;
+}
+.dial div {
+  position: absolute;
+  text-align: center;
+  max-width: 70%;
+  animation: enter var(--enter);
+}
+.dial strong {
+  display: block;
+  color: var(--text-primary);
+  font: var(--metric) var(--display);
+  letter-spacing: -0.04em;
+}
+.dial small {
+  font-size: var(--label);
+  letter-spacing: 0.04em;
+}
+.arc {
+  transition: stroke-dashoffset var(--settle);
+}
+.bar {
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.series .bar[data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+.bar[data-active="true"] meter::-webkit-meter-bar {
+  background: var(--bg-surface);
+}
+.bar meter {
+  transition: opacity var(--transition-fast);
+}
+.bar[data-active="false"] meter {
+  opacity: 0.6;
+}
+@container (max-width:415px) {
+  .distribution {
+    grid-template-columns: 1fr;
+  }
+  .dial {
+    width: var(--dial-size);
+    margin: auto;
+  }
+}
+.lens {
+  width: var(--lens-size);
+  color: var(--accent-primary);
+  transition: transform var(--spring);
+}
+.workbench .lens {
+  float: right;
+  margin-left: var(--space-6);
+}
+.workbench > div:first-child {
+  display: flow-root;
+}
+.iris {
+  transform-origin: center;
+  transition: transform var(--settle);
+}
+.optics:focus-within .iris {
+  transform: rotate(38deg) scale(0.86);
+}
+.optics:focus-within .lens {
+  transform: scale(1.05);
+}
+.optics:has(input:not(:placeholder-shown)) .iris {
+  transform: rotate(85deg) scale(0.98);
+}
+.searchbox {
+  transition:
+    box-shadow var(--transition-fast),
+    transform var(--spring);
+}
+.searchbox:focus-within {
+  transform: translateY(-2px);
+}
+.spacing {
+  display: inline-grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-1);
+  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+  isolation: isolate;
+}
+.spacing::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) 50% var(--space-1) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--spring);
+  z-index: -1;
+}
+.spacing[data-compact="true"]::before {
+  transform: translateX(calc(100% + var(--space-1)));
+}
+.spacing button,
+.spacing button:hover:not(:disabled) {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--compact);
+}
+.spacing button[aria-pressed="true"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.data-table[data-compact="true"] td {
+  padding-block: var(--space-1);
+}
+.data-table td {
+  transition: background var(--transition-fast);
+}
+.nav-btn svg {
+  transition: transform var(--spring);
+}
+.nav-btn:hover svg,
+.nav-btn[aria-current] svg {
+  transform: translateX(2px);
+}
+.reveal,
+.login > .stack {
+  animation: enter var(--enter);
+}
+@media (max-width: 650px) {
+  .workbench .lens {
+    width: 84px;
+    margin-left: var(--space-2);
+  }
+  .workbench {
+    margin: var(--space-4) auto;
+  }
+  .workbench small {
+    letter-spacing: 0.03em;
+  }
+  .spacing {
+    width: 100%;
+  }
+  .searchbox .input {
+    flex-basis: 65%;
+  }
 }

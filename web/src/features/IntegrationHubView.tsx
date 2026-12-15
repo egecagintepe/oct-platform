@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { useState } from "react";
 import { apiFetch } from "../api/client";
@@ -43,21 +44,22 @@ export function IntegrationHubView({ userRole }: { userRole: string }) {
   return (
     <div className="stack">
       <div>
-        <h2>Integration Hub & License-Aware Exports</h2>
+        <h2>{copy("Integration Hub & License-Aware Exports")}</h2>
         <p>
-          Fail-closed exports recomputed strictly from approved, non-expired,
-          export-permitted claims.
+          {copy(
+            "Fail-closed exports recomputed strictly from approved, non-expired, export-permitted claims.",
+          )}
         </p>
       </div>
 
       {failed && (
         <div role="alert" className="danger">
-          Request failed. Check access and try again.
+          {copy("Request failed. Check access and try again.")}
         </div>
       )}
       <div className="split">
         <div className="card stack">
-          <h3>Export formats</h3>
+          <h3>{copy("Export formats")}</h3>
           {FORMATS.map((f) => (
             <Button
               key={f.id}
@@ -66,8 +68,8 @@ export function IntegrationHubView({ userRole }: { userRole: string }) {
                 void loadExportPreview(f.id).catch(() => setFailed(true))
               }
             >
-              {f.label}
-              <span>Preview →</span>
+              {copy(f.label)}
+              <span>{copy("Preview →")}</span>
             </Button>
           ))}
         </div>
@@ -76,18 +78,18 @@ export function IntegrationHubView({ userRole }: { userRole: string }) {
           <pre className="card mono">{preview}</pre>
         ) : (
           <div className="file">
-            <strong>Export preview</strong>
-            <p>Choose a format to inspect up to 20 records.</p>
+            <strong>{copy("Export preview")}</strong>
+            <p>{copy("Choose a format to inspect up to 20 records.")}</p>
           </div>
         )}
       </div>
       {userRole === "admin" && (
         <div className="card stack">
-          <h3>Scoped Pull Service Tokens</h3>
+          <h3>{copy("Scoped Pull Service Tokens")}</h3>
           <div className="row">
             <input
               className="input"
-              placeholder="Token name (e.g. wazuh-pull)..."
+              placeholder={copy("Token name (e.g. wazuh-pull)...")}
               value={tokenName}
               onChange={(e) => setTokenName(e.target.value)}
             />
@@ -95,12 +97,12 @@ export function IntegrationHubView({ userRole }: { userRole: string }) {
               primary
               onClick={() => void createToken().catch(() => setFailed(true))}
             >
-              Generate Token
+              {copy("Generate Token")}
             </Button>
           </div>
           {createdToken && (
             <div className="mono notice">
-              Shown once — store securely: {createdToken}
+              {copy("Shown once — store securely:")} {createdToken}
             </div>
           )}
         </div>

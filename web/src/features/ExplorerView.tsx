@@ -1,3 +1,5 @@
+import { Spacing } from "../components/Instruments";
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { useState } from "react";
@@ -22,6 +24,7 @@ export function ExplorerView({
 }: {
   onInspect: (canon: string) => void;
 }) {
+  const [compact, setCompact] = useState(false);
   const [obsType, setObsType] = useState("");
   const [search, setSearch] = useState("");
   const [cursor, setCursor] = useState(0);
@@ -46,10 +49,11 @@ export function ExplorerView({
   return (
     <div className="stack">
       <div>
-        <h2>Intelligence Explorer</h2>
+        <h2>{copy("Intelligence Explorer")}</h2>
         <p>
-          Filter local indicators by type or value. Select Inspect to review
-          evidence.
+          {copy(
+            "Filter local indicators by type or value. Select Inspect to review evidence.",
+          )}
         </p>
       </div>
 
@@ -61,52 +65,53 @@ export function ExplorerView({
             setObsType(e.target.value);
             setCursor(0);
           }}
-          aria-label="Filter by Observable Type"
+          aria-label={copy("Filter by Observable Type")}
         >
-          <option value="">All Types</option>
-          <option value="domain">Domain</option>
+          <option value="">{copy("All Types")}</option>
+          <option value="domain">{copy("Domain")}</option>
           <option value="cidr">CIDR</option>
           <option value="ipv4">IPv4</option>
           <option value="sha256">SHA256</option>
-          <option value="cve">CVE (Context)</option>
+          <option value="cve">{copy("CVE (Context)")}</option>
         </select>
         <input
           className="input"
-          placeholder="Search by partial value…"
+          placeholder={copy("Search by partial value…")}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setCursor(0);
           }}
-          aria-label="Filter substring"
+          aria-label={copy("Filter substring")}
         />
+        <Spacing compact={compact} onChange={setCompact} />
       </div>
 
       <div className="card">
-        <DataTable>
+        <DataTable compact={compact}>
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Observable (Defanged)</th>
-              <th>State</th>
-              <th>Confidence</th>
-              <th>Evidence</th>
+              <th>{copy("Type")}</th>
+              <th>{copy("Observable (Defanged)")}</th>
+              <th>{copy("State")}</th>
+              <th>{copy("Confidence")}</th>
+              <th>{copy("Evidence")}</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {items.map((row) => (
               <tr key={row.id}>
-                <td className="mono">{row.obs_type}</td>
+                <td className="mono">{copy(row.obs_type)}</td>
                 <td className="mono">{row.defanged_value}</td>
                 <td>
                   <StatusBadge state={row.state} />
                 </td>
-                <td>{row.confidence_band}</td>
+                <td>{copy(row.confidence_band)}</td>
                 <td className="mono">{row.evidence_count}</td>
                 <td>
                   <Button onClick={() => onInspect(row.canonical_value)}>
-                    Inspect
+                    {copy("Inspect")}
                   </Button>
                 </td>
               </tr>
@@ -114,7 +119,7 @@ export function ExplorerView({
             {items.length === 0 && (
               <tr>
                 <td colSpan={6} className="muted">
-                  No matching observables found.
+                  {copy("No matching observables found.")}
                 </td>
               </tr>
             )}
@@ -124,7 +129,7 @@ export function ExplorerView({
 
       <div className="between">
         <Button disabled={cursor === 0} onClick={() => setCursor(0)}>
-          Reset Page
+          {copy("Reset Page")}
         </Button>
         <Button
           disabled={!query.data?.next_cursor}
@@ -132,7 +137,7 @@ export function ExplorerView({
             query.data?.next_cursor && setCursor(query.data.next_cursor)
           }
         >
-          Next Page
+          {copy("Next Page")}
         </Button>
       </div>
     </div>

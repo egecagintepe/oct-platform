@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { useState } from "react";
@@ -63,10 +64,11 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
   return (
     <div className="stack">
       <div>
-        <h2>Feed Center</h2>
+        <h2>{copy("Feed Center")}</h2>
         <p>
-          License status is enforced independently of feed health. Unapproved
-          sources remain disabled.
+          {copy(
+            "License status is enforced independently of feed health. Unapproved sources remain disabled.",
+          )}
         </p>
       </div>
 
@@ -74,12 +76,12 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
         <DataTable>
           <thead>
             <tr>
-              <th>Source</th>
-              <th>License</th>
-              <th>Health</th>
-              <th>Export Policy</th>
-              <th>Last Sync</th>
-              <th>Actions</th>
+              <th>{copy("Source")}</th>
+              <th>{copy("License")}</th>
+              <th>{copy("Health")}</th>
+              <th>{copy("Export Policy")}</th>
+              <th>{copy("Last Sync")}</th>
+              <th>{copy("Actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -99,16 +101,20 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
                 <td className="mono">{s.export_policy}</td>
                 <td className="mono">
                   {s.last_successful_fetch_at
-                    ? new Date(s.last_successful_fetch_at).toLocaleString()
+                    ? new Date(s.last_successful_fetch_at).toLocaleString(
+                        document.documentElement.lang,
+                      )
                     : "-"}
                 </td>
                 <td>
-                  <Button onClick={() => setSelectedId(s.id)}>Runs</Button>
+                  <Button onClick={() => setSelectedId(s.id)}>
+                    {copy("Runs")}
+                  </Button>
                   {s.enabled &&
                     s.license_status === "approved" &&
                     userRole !== "viewer" && (
                       <Button onClick={() => syncMut.mutate(s.id)}>
-                        <RefreshCw size={13} /> Sync
+                        <RefreshCw size={13} /> {copy("Sync")}
                       </Button>
                     )}
                   {userRole === "admin" && s.license_status === "approved" && (
@@ -117,7 +123,7 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
                         toggleMut.mutate({ id: s.id, enabled: !s.enabled })
                       }
                     >
-                      {s.enabled ? "Disable" : "Enable"}
+                      {s.enabled ? copy("Disable") : copy("Enable")}
                     </Button>
                   )}
                 </td>
@@ -130,18 +136,20 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
       {selectedId && (
         <div className="card">
           <div className="between">
-            <h3>Run History: {selectedId}</h3>
-            <Button onClick={() => setSelectedId(null)}>Close</Button>
+            <h3>
+              {copy("Run History:")} {selectedId}
+            </h3>
+            <Button onClick={() => setSelectedId(null)}>{copy("Close")}</Button>
           </div>
           <DataTable>
             <thead>
               <tr>
-                <th>Run ID</th>
-                <th>Status</th>
+                <th>{copy("Run ID")}</th>
+                <th>{copy("Status")}</th>
                 <th>HTTP</th>
-                <th>Parsed</th>
-                <th>Published</th>
-                <th>Started</th>
+                <th>{copy("Parsed")}</th>
+                <th>{copy("Published")}</th>
+                <th>{copy("Started")}</th>
               </tr>
             </thead>
             <tbody>
@@ -155,7 +163,9 @@ export function FeedCenterView({ userRole }: { userRole: string }) {
                   <td className="mono">{r.records_parsed}</td>
                   <td className="mono">{r.records_published}</td>
                   <td className="mono">
-                    {new Date(r.started_at).toLocaleString()}
+                    {new Date(r.started_at).toLocaleString(
+                      document.documentElement.lang,
+                    )}
                   </td>
                 </tr>
               ))}

@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { FormEvent, useState } from "react";
@@ -57,10 +58,11 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
   return (
     <div className="stack">
       <div>
-        <h2>Detection Center (Sigma & YARA)</h2>
+        <h2>{copy("Detection Center (Sigma & YARA)")}</h2>
         <p>
-          Structural validation and approval-gated export. Rules are never
-          executed against live malware samples.
+          {copy(
+            "Structural validation and approval-gated export. Rules are never executed against live malware samples.",
+          )}
         </p>
       </div>
 
@@ -73,27 +75,27 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
       >
         <div className="row">
           <select
-            aria-label="Rule format"
+            aria-label={copy("Rule format")}
             className="select"
             value={format}
             onChange={(e) => setFormat(e.target.value as "sigma" | "yara")}
           >
             <option value="sigma">Sigma YAML</option>
-            <option value="yara">YARA Rule</option>
+            <option value="yara">{copy("YARA Rule")}</option>
           </select>
           <input
             className="input"
-            placeholder="Rule name..."
+            placeholder={copy("Rule name...")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
           <Button type="submit" primary>
-            Validate & Save Draft
+            {copy("Validate & Save Draft")}
           </Button>
         </div>
         <textarea
-          aria-label="Rule content"
+          aria-label={copy("Rule content")}
           className="textarea mono"
           rows={5}
           value={content}
@@ -106,12 +108,12 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
         <DataTable>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Format</th>
-              <th>License</th>
-              <th>Validation</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>{copy("Name")}</th>
+              <th>{copy("Format")}</th>
+              <th>{copy("License")}</th>
+              <th>{copy("Validation")}</th>
+              <th>{copy("Status")}</th>
+              <th>{copy("Actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -134,7 +136,7 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
                   {r.status === "draft" &&
                     (userRole === "lead" || userRole === "admin") && (
                       <Button primary onClick={() => approveMut.mutate(r.id)}>
-                        Approve
+                        {copy("Approve")}
                       </Button>
                     )}
                 </td>
@@ -143,7 +145,7 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
             {(rules.data?.rules || []).length === 0 && (
               <tr>
                 <td colSpan={6} className="muted">
-                  No detection rules created yet.
+                  {copy("No detection rules created yet.")}
                 </td>
               </tr>
             )}

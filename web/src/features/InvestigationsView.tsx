@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { FormEvent, useState } from "react";
@@ -92,10 +93,11 @@ export function InvestigationsView() {
   return (
     <div className="stack">
       <div>
-        <h2>Investigation Workspace</h2>
+        <h2>{copy("Investigation Workspace")}</h2>
         <p>
-          Lightweight analyst notebooks with evidence snapshots and private
-          notes (excluded from external export).
+          {copy(
+            "Lightweight analyst notebooks with evidence snapshots and private notes (excluded from external export).",
+          )}
         </p>
       </div>
 
@@ -108,18 +110,18 @@ export function InvestigationsView() {
       >
         <input
           className="input"
-          placeholder="Investigation title..."
+          placeholder={copy("Investigation title...")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
         <input
           className="input"
-          placeholder="Ticket ref (e.g. SOC-104)"
+          placeholder={copy("Ticket ref (e.g. SOC-104)")}
           value={ticketRef}
           onChange={(e) => setTicketRef(e.target.value)}
         />
         <Button type="submit" primary>
-          New Notebook
+          {copy("New Notebook")}
         </Button>
       </form>
 
@@ -128,9 +130,9 @@ export function InvestigationsView() {
           <DataTable>
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Ticket</th>
-                <th>Status</th>
+                <th>{copy("Title")}</th>
+                <th>{copy("Ticket")}</th>
+                <th>{copy("Status")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -145,7 +147,9 @@ export function InvestigationsView() {
                     <StatusBadge state={inv.status} />
                   </td>
                   <td>
-                    <Button onClick={() => setSelectedId(inv.id)}>Open</Button>
+                    <Button onClick={() => setSelectedId(inv.id)}>
+                      {copy("Open")}
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -157,7 +161,9 @@ export function InvestigationsView() {
           <div className="card stack">
             <div className="between">
               <h3>{detailQuery.data.investigation.title}</h3>
-              <Button onClick={() => setSelectedId(null)}>Close</Button>
+              <Button onClick={() => setSelectedId(null)}>
+                {copy("Close")}
+              </Button>
             </div>
             <form
               onSubmit={(e) => {
@@ -168,20 +174,23 @@ export function InvestigationsView() {
             >
               <input
                 className="input mono"
-                placeholder="Add IOC to notebook..."
+                placeholder={copy("Add IOC to notebook...")}
                 value={iocInput}
                 onChange={(e) => setIocInput(e.target.value)}
               />
               <Button type="submit" primary>
-                Snap & Add
+                {copy("Snap & Add")}
               </Button>
             </form>
             <div>
-              <strong>Items ({detailQuery.data.items.length})</strong>
+              <strong>
+                {copy("Items (")}
+                {detailQuery.data.items.length})
+              </strong>
               {detailQuery.data.items.map((it) => (
                 <div key={it.id} className="mono">
                   {it.evidence_snapshot.defanged_value || it.observable_key} (
-                  {it.evidence_snapshot.match_kind || "none"})
+                  {copy(it.evidence_snapshot.match_kind || "none")})
                 </div>
               ))}
             </div>
@@ -194,11 +203,11 @@ export function InvestigationsView() {
             >
               <input
                 className="input"
-                placeholder="Private analyst note..."
+                placeholder={copy("Private analyst note...")}
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
               />
-              <Button type="submit">Add Note</Button>
+              <Button type="submit">{copy("Add Note")}</Button>
             </form>
             <div>
               {detailQuery.data.notes.map((n) => (

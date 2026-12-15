@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { DataTable } from "../components/DataTable";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
@@ -23,9 +24,9 @@ export function AdminView({ userRole }: { userRole: string }) {
   if (userRole !== "admin") {
     return (
       <div className="card">
-        <h2>Admin & Audit</h2>
+        <h2>{copy("Admin & Audit")}</h2>
         <p>
-          Requires <strong>admin</strong> role.
+          {copy("Requires")} <strong>{copy("admin")}</strong> {copy("role.")}
         </p>
       </div>
     );
@@ -34,10 +35,11 @@ export function AdminView({ userRole }: { userRole: string }) {
   return (
     <div className="stack">
       <div>
-        <h2>Admin & Hash-Chained Audit Log</h2>
+        <h2>{copy("Admin & Hash-Chained Audit Log")}</h2>
         <p>
-          Tamper-evident audit trail for authentication, source governance, and
-          approvals.
+          {copy(
+            "Tamper-evident audit trail for authentication, source governance, and approvals.",
+          )}
         </p>
       </div>
 
@@ -45,12 +47,12 @@ export function AdminView({ userRole }: { userRole: string }) {
         <DataTable>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>Target</th>
-              <th>Entry Hash</th>
-              <th>Time</th>
+              <th>{copy("ID")}</th>
+              <th>{copy("Actor")}</th>
+              <th>{copy("Action")}</th>
+              <th>{copy("Target")}</th>
+              <th>{copy("Entry Hash")}</th>
+              <th>{copy("Time")}</th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +66,9 @@ export function AdminView({ userRole }: { userRole: string }) {
                 </td>
                 <td className="mono">{l.entry_hash.slice(0, 16)}...</td>
                 <td className="mono">
-                  {new Date(l.created_at).toLocaleString()}
+                  {new Date(l.created_at).toLocaleString(
+                    document.documentElement.lang,
+                  )}
                 </td>
               </tr>
             ))}

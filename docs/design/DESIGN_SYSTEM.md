@@ -1,4 +1,4 @@
-# Sentinel · Aesthetica
+# OCT · Aesthetica
 
 Use the Command Center for summaries, Explorer for dense records and Deep Lookup for a single task. Open **System → Design System** for live controls and the [reference directory](references/) for full pages.
 
@@ -28,3 +28,7 @@ The only visual constants file is [tokens.css](../../web/src/theme/tokens.css). 
 | Motion | --transition-fast, --enter, --ease, --rise | See [motion](MOTION_GUIDELINES.md) |
 
 Mocha Light uses white reading surfaces on warm off-white. Obsidian Dark uses black canvas and charcoal espresso surfaces. The accent changes from dark coffee to light bronze. Always pair foreground and background tokens. Target 4.5:1 for normal text and 3:1 for large text and focus cues. Verify long hashes, localized labels, 200% zoom and narrow widths. Never infer a clean verdict from missing evidence.
+
+## OCT identity
+
+Use the OCT wordmark and the eight-part aperture in the rail, sign-in view and gallery. Keep the name uppercase in both languages. Use the same geometry for the favicon. The dashboard dial measures a selected category. In lookup, the iris only illustrates input focus. Use --dial-size and --lens-size to keep the two illustrations proportional to the surrounding controls.

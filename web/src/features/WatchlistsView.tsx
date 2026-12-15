@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { FormEvent, useState } from "react";
@@ -62,32 +63,33 @@ export function WatchlistsView() {
   return (
     <div className="stack">
       <div>
-        <h2>Watchlists</h2>
+        <h2>{copy("Watchlists")}</h2>
         <p>
-          Monitor critical domains, IPs, and hashes with deduplicated hit
-          alerts.
+          {copy(
+            "Monitor critical domains, IPs, and hashes with deduplicated hit alerts.",
+          )}
         </p>
       </div>
 
       <form onSubmit={onCreate} className="card row">
         <input
           className="input"
-          placeholder="New watchlist name..."
+          placeholder={copy("New watchlist name...")}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <Button type="submit" primary>
-          Create Watchlist
+          {copy("Create Watchlist")}
         </Button>
       </form>
 
       <div className="split">
         <div className="card">
-          <h3>Lists</h3>
+          <h3>{copy("Lists")}</h3>
           <DataTable>
             <thead>
               <tr>
-                <th>Name</th>
+                <th>{copy("Name")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -98,7 +100,9 @@ export function WatchlistsView() {
                     <strong>{w.name}</strong>
                   </td>
                   <td>
-                    <Button onClick={() => setSelectedWl(w.id)}>Add IOC</Button>
+                    <Button onClick={() => setSelectedWl(w.id)}>
+                      {copy("Add IOC")}
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -115,24 +119,27 @@ export function WatchlistsView() {
             >
               <input
                 className="input mono"
-                placeholder="Observable to watch..."
+                placeholder={copy("Observable to watch...")}
                 value={obsInput}
                 onChange={(e) => setObsInput(e.target.value)}
               />
               <Button type="submit" primary>
-                Add
+                {copy("Add")}
               </Button>
             </form>
           )}
         </div>
 
         <div className="card">
-          <h3>Recent Hits ({data.data?.hits.length || 0})</h3>
+          <h3>
+            {copy("Recent Hits (")}
+            {data.data?.hits.length || 0})
+          </h3>
           <DataTable>
             <thead>
               <tr>
-                <th>Reason</th>
-                <th>Time</th>
+                <th>{copy("Reason")}</th>
+                <th>{copy("Time")}</th>
               </tr>
             </thead>
             <tbody>
@@ -140,7 +147,9 @@ export function WatchlistsView() {
                 <tr key={h.id}>
                   <td>{h.hit_reason}</td>
                   <td className="mono">
-                    {new Date(h.created_at).toLocaleString()}
+                    {new Date(h.created_at).toLocaleString(
+                      document.documentElement.lang,
+                    )}
                   </td>
                 </tr>
               ))}
