@@ -1,3 +1,5 @@
+import { Button } from "../components/Button";
+import { DataTable } from "../components/DataTable";
 import { useState } from "react";
 import { Copy, Play } from "lucide-react";
 import { apiFetch } from "../api/client";
@@ -32,10 +34,12 @@ export function SmartPasteView() {
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
   const [bulk, setBulk] = useState<BulkResult | null>(null);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function handleExtractAndLookup() {
     if (!text.trim()) return;
+    setFailed(false);
     setBusy(true);
     try {
       const p = await apiFetch<PreviewResponse>("/normalize/preview", {
@@ -46,12 +50,18 @@ export function SmartPasteView() {
       if (p.valid.length > 0) {
         const b = await apiFetch<BulkResult>("/lookup/bulk", {
           method: "POST",
-          body: JSON.stringify({ items: p.valid.map((v) => v.canonical_value) }),
+          body: JSON.stringify({
+            items: p.valid.map((v) => v.canonical_value),
+          }),
         });
         setBulk(b);
       } else {
         setBulk(null);
       }
+    } catch {
+      setFailed(true);
+      setPreview(null);
+      setBulk(null);
     } finally {
       setBusy(false);
     }
@@ -67,55 +77,70 @@ export function SmartPasteView() {
       "",
       ...hits.map(
         (h) =>
-          `- \`${h.defanged_value}\` (${h.obs_type}, ${h.match_kind}) -> **${h.assessment?.state}** (confidence: ${h.assessment?.confidence_band}, evidence: ${h.evidence_count})`
+          `- \`${h.defanged_value}\` (${h.obs_type}, ${h.match_kind}) -> **${h.assessment?.state}** (confidence: ${h.assessment?.confidence_band}, evidence: ${h.evidence_count})`,
       ),
     ];
     return lines.join("\n");
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="stack">
       <div>
-        <h2 style={{ margin: "0 0 4px 0", fontSize: 20 }}>Smart Paste & Bulk Lookup</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Paste mixed ticket/email/log text. Sentinel extracts, deduplicates, and checks locally (egress=0).
+        <h2>Smart Paste & Bulk Lookup</h2>
+        <p>
+          Paste mixed ticket/email/log text. Sentinel extracts, deduplicates,
+          and checks locally (egress=0).
         </p>
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="card stack">
         <textarea
+          aria-label="Mixed indicators"
           className="textarea mono"
           rows={6}
           placeholder="Paste IPs, domains, URLs, hashes, CVEs (defanged or raw)..."
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <div style={{ display: "flex", gap: 10 }}>
-          <button className="btn btn-primary" onClick={handleExtractAndLookup} disabled={busy}>
-            <Play size={15} /> {busy ? "Processing..." : "Extract & Local Lookup"}
-          </button>
+        <div className="row">
+          <Button primary onClick={handleExtractAndLookup} disabled={busy}>
+            <Play size={15} />{" "}
+            {busy ? "Processing..." : "Extract & Local Lookup"}
+          </Button>
           {bulk && (
-            <button
-              className="btn"
-              onClick={() => navigator.clipboard.writeText(buildTicketSummary())}
+            <Button
+              onClick={() =>
+                navigator.clipboard.writeText(buildTicketSummary())
+              }
             >
               <Copy size={15} /> Copy Ticket Summary (Markdown)
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
+      {failed && (
+        <p className="danger" role="alert">
+          Bulk lookup failed. Check your input and try again.
+        </p>
+      )}
       {preview && (
-        <div className="card" style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13.5 }}>
-          <span><strong>Valid:</strong> {preview.valid.length}</span>
-          <span><strong>Duplicates Skipped:</strong> {preview.duplicate_count}</span>
-          <span><strong>Invalid:</strong> {preview.invalid.length}</span>
+        <div className="card row">
+          <span>
+            <strong>Valid:</strong> {preview.valid.length}
+          </span>
+          <span>
+            <strong>Duplicates Skipped:</strong> {preview.duplicate_count}
+          </span>
+          <span>
+            <strong>Invalid:</strong> {preview.invalid.length}
+          </span>
         </div>
       )}
 
       {bulk && (
-        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-          <table className="data-table">
+        <div className="card">
+          <DataTable>
             <thead>
               <tr>
                 <th>Observable (Defanged)</th>
@@ -131,12 +156,14 @@ export function SmartPasteView() {
                   <td className="mono">{r.defanged_value || r.raw}</td>
                   <td className="mono">{r.obs_type || "-"}</td>
                   <td className="mono">{r.match_kind || "-"}</td>
-                  <td><StatusBadge state={r.assessment?.state || "no_data"} /></td>
+                  <td>
+                    <StatusBadge state={r.assessment?.state || "no_data"} />
+                  </td>
                   <td className="mono">{r.evidence_count ?? 0}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataTable>
         </div>
       )}
     </div>

@@ -1,3 +1,5 @@
+import { Button } from "../components/Button";
+import { DataTable } from "../components/DataTable";
 import { FormEvent, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
@@ -19,7 +21,7 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
   const [format, setFormat] = useState<"sigma" | "yara">("sigma");
   const [name, setName] = useState("");
   const [content, setContent] = useState(
-    "title: Suspicious Phishing Domain\nlogsource:\n  category: dns\ndetection:\n  selection:\n    query|endswith: '.example'\n  condition: selection\n"
+    "title: Suspicious Phishing Domain\nlogsource:\n  category: dns\ndetection:\n  selection:\n    query|endswith: '.example'\n  condition: selection\n",
   );
   const [err, setErr] = useState<string | null>(null);
 
@@ -32,7 +34,11 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
     mutationFn: () =>
       apiFetch("/detection/rules", {
         method: "POST",
-        body: JSON.stringify({ rule_format: format, name: name.trim(), content }),
+        body: JSON.stringify({
+          rule_format: format,
+          name: name.trim(),
+          content,
+        }),
       }),
     onSuccess: () => {
       setName("");
@@ -43,62 +49,106 @@ export function DetectionCenterView({ userRole }: { userRole: string }) {
   });
 
   const approveMut = useMutation({
-    mutationFn: (id: number) => apiFetch(`/detection/rules/${id}/approve`, { method: "POST" }),
+    mutationFn: (id: number) =>
+      apiFetch(`/detection/rules/${id}/approve`, { method: "POST" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["detection-rules"] }),
   });
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="stack">
       <div>
-        <h2 style={{ margin: "0 0 4px 0", fontSize: 20 }}>Detection Center (Sigma & YARA)</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Structural validation and approval-gated export. Rules are never executed against live malware samples.
+        <h2>Detection Center (Sigma & YARA)</h2>
+        <p>
+          Structural validation and approval-gated export. Rules are never
+          executed against live malware samples.
         </p>
       </div>
 
       <form
-        className="card"
-        style={{ display: "flex", flexDirection: "column", gap: 10 }}
+        className="card stack"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           if (name.trim()) createMut.mutate();
         }}
       >
-        <div style={{ display: "flex", gap: 10 }}>
-          <select className="select" style={{ maxWidth: 140 }} value={format} onChange={(e) => setFormat(e.target.value as "sigma" | "yara")}>
+        <div className="row">
+          <select
+            aria-label="Rule format"
+            className="select"
+            value={format}
+            onChange={(e) => setFormat(e.target.value as "sigma" | "yara")}
+          >
             <option value="sigma">Sigma YAML</option>
             <option value="yara">YARA Rule</option>
           </select>
-          <input className="input" placeholder="Rule name..." value={name} onChange={(e) => setName(e.target.value)} required />
-          <button type="submit" className="btn btn-primary">Validate & Save Draft</button>
+          <input
+            className="input"
+            placeholder="Rule name..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <Button type="submit" primary>
+            Validate & Save Draft
+          </Button>
         </div>
-        <textarea className="textarea mono" rows={5} value={content} onChange={(e) => setContent(e.target.value)} />
-        {err && <div style={{ color: "var(--status-malicious)", fontSize: 13 }}>{err}</div>}
+        <textarea
+          aria-label="Rule content"
+          className="textarea mono"
+          rows={5}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+        />
+        {err && <div className="danger">{err}</div>}
       </form>
 
-      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="data-table">
-          <thead><tr><th>Name</th><th>Format</th><th>License</th><th>Validation</th><th>Status</th><th>Actions</th></tr></thead>
+      <div className="card">
+        <DataTable>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Format</th>
+              <th>License</th>
+              <th>Validation</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
           <tbody>
             {(rules.data?.rules || []).map((r) => (
               <tr key={r.id}>
-                <td><strong>{r.name}</strong></td>
+                <td>
+                  <strong>{r.name}</strong>
+                </td>
                 <td className="mono">{r.rule_format}</td>
                 <td className="mono">{r.license_name}</td>
-                <td><StatusBadge state={r.validation_ok ? "approved" : "quarantined"} /></td>
-                <td><StatusBadge state={r.status} /></td>
                 <td>
-                  {r.status === "draft" && (userRole === "lead" || userRole === "admin") && (
-                    <button className="btn btn-primary" onClick={() => approveMut.mutate(r.id)}>Approve</button>
-                  )}
+                  <StatusBadge
+                    state={r.validation_ok ? "approved" : "quarantined"}
+                  />
+                </td>
+                <td>
+                  <StatusBadge state={r.status} />
+                </td>
+                <td>
+                  {r.status === "draft" &&
+                    (userRole === "lead" || userRole === "admin") && (
+                      <Button primary onClick={() => approveMut.mutate(r.id)}>
+                        Approve
+                      </Button>
+                    )}
                 </td>
               </tr>
             ))}
             {(rules.data?.rules || []).length === 0 && (
-              <tr><td colSpan={6} style={{ color: "var(--text-muted)" }}>No detection rules created yet.</td></tr>
+              <tr>
+                <td colSpan={6} className="muted">
+                  No detection rules created yet.
+                </td>
+              </tr>
             )}
           </tbody>
-        </table>
+        </DataTable>
       </div>
     </div>
   );
