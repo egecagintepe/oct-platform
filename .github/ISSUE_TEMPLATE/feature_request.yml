@@ -1,0 +1,27 @@
+name: Feature Request
+description: Propose an enhancement or new connector template
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: Describe the analyst workflow or integration gap.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Explain how this fits OCT's zero-leakage and license-aware principles.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Policy Alignment
+      options:
+        - label: Does not introduce MISP or unmaintained dependencies
+          required: true
+        - label: Respects egress isolation and fail-closed defaults
+          required: true

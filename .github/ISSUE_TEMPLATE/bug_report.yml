@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a reproducible defect in OCT Community
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Start stack with ...
+        2. Call endpoint / open view ...
+        3. Observe error ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OCT Version / Commit
+      placeholder: v1.0.0 / commit hash
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (Sanitized)
+      description: Remove any tokens, passwords, or internal IOCs before pasting.

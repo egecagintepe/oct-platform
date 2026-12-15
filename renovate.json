@@ -6,7 +6,7 @@
   "labels": ["dependencies", "maintenance"],
   "packageRules": [
     {
-      "matchDatasources": ["pypi", "npm", "docker"],
+      "matchDatasources": ["pypi", "npm", "docker", "github-actions"],
       "groupName": "monthly-compatible-updates",
       "schedule": ["before 6am on the first day of the month"]
     },
