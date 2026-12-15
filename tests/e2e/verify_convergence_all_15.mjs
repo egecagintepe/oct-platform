@@ -17,8 +17,9 @@ const browser = await chromium.launch({
   headless: true,
 });
 
-const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: "en-US" });
 const page = await context.newPage();
+await page.addInitScript(() => localStorage.setItem("oct.language", "en"));
 
 const errors = [];
 page.on("pageerror", (e) => errors.push(`PAGEERROR: ${e.message}`));
@@ -30,8 +31,17 @@ await page.goto(url, { waitUntil: "networkidle" });
 await page.fill('input[name="username"]', "admin");
 await page.fill('input[name="password"]', password);
 await page.click('button[type="submit"]');
+await page.waitForSelector(".rail, nav", { timeout: 10000 });
+// Switch to EN if browser auto-detected Turkish locale
+const langBtn = page.locator('header button:has-text("TR")');
+if ((await langBtn.count()) > 0) {
+  await langBtn.first().click();
+  await page.waitForTimeout(200);
+}
 await page.waitForSelector("text=Command Center", { timeout: 10000 });
 await page.waitForSelector("text=135", { timeout: 10000 });
+await page.keyboard.press("Escape");
+await page.waitForTimeout(150);
 
 // Ensure Mocha Light first
 const curTheme = await page.getAttribute("html", "data-theme");

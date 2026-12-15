@@ -1,6 +1,6 @@
-# Sentinel Code Call Map & Architecture Walkthrough
+# OCT (Codebase: `sentinel`) — Code Call Map & Architecture Walkthrough
 
-This map documents the real implemented call chains, file paths, side effects, and tests.
+This map documents the real implemented call chains, file paths, side effects, and tests for **OCT** (internal Python package `src/sentinel/`).
 
 ## 1. Feed Schedule -> Job Claim -> Fetch -> Parse -> Normalize -> Quality Gate -> Publish -> Assess
 - **Scheduler**: `src/sentinel/jobs/scheduler.py::schedule_due_sources` -> calls `src/sentinel/jobs/queue.py::enqueue_job` (idempotent bucket key `sync:<source_id>:<bucket>`).

@@ -45,5 +45,7 @@ def test_frontend_no_unsafe_dom_or_secret_storage() -> None:
     for tsx in Path("web/src").rglob("*.ts*"):
         text = tsx.read_text(encoding="utf-8")
         assert "dangerouslySetInnerHTML" not in text, f"Unsafe HTML in {tsx}"
-        assert "localStorage.setItem" not in text, f"localStorage used in {tsx}"
         assert "sessionStorage.setItem" not in text, f"sessionStorage used in {tsx}"
+        for line in text.splitlines():
+            if "localStorage.setItem" in line:
+                assert "oct.language" in line, f"Non-locale localStorage.setItem in {tsx}: {line}"
