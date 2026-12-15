@@ -1,30 +1,30 @@
 /* Sentinel Theme Tokens — Mocha Light & Obsidian Dark */
 :root,
 [data-theme="mocha-light"] {
-  --bg-canvas: #F7F3EC;
-  --bg-surface: #FFFDF8;
-  --bg-surface-elevated: #FBF7F0;
+  --bg-canvas: #f7f6f3;
+  --bg-surface: #fff;
+  --bg-surface-elevated: #fbf7f0;
   --bg-chrome-glass: rgba(255, 253, 248, 0.82);
-  --border-subtle: #E5DCD0;
-  --border-strong: #C9B9A6;
-  --text-primary: #2B1D14;
-  --text-secondary: #5C4638;
-  --text-muted: #867062;
-  --accent-primary: #6F4E37;
-  --accent-hover: #5A3E2B;
-  --accent-soft: #EFE5D8;
-  --status-malicious: #B42318;
-  --status-malicious-bg: #FEF3F2;
-  --status-suspicious: #B54708;
-  --status-suspicious-bg: #FFFAEB;
-  --status-context: #175CD3;
-  --status-context-bg: #EFF8FF;
+  --border-subtle: #e5dcd0;
+  --border-strong: #c9b9a6;
+  --text-primary: #2b1d14;
+  --text-secondary: #5c4638;
+  --text-muted: #73675e;
+  --accent-primary: #6f4e37;
+  --accent-hover: #5a3e2b;
+  --accent-soft: #efe5d8;
+  --status-malicious: #b42318;
+  --status-malicious-bg: #fef3f2;
+  --status-suspicious: #b54708;
+  --status-suspicious-bg: #fffaeb;
+  --status-context: #175cd3;
+  --status-context-bg: #eff8ff;
   --status-healthy: #067647;
-  --status-healthy-bg: #ECFDF3;
+  --status-healthy-bg: #ecfdf3;
   --status-unknown: #475467;
-  --status-unknown-bg: #F2F4F7;
+  --status-unknown-bg: #f2f4f7;
   --shadow-sm: 0 1px 2px rgba(43, 29, 20, 0.06);
-  --shadow-md: 0 8px 24px rgba(43, 29, 20, 0.10);
+  --shadow-md: 0 8px 24px rgba(43, 29, 20, 0.1);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -32,34 +32,82 @@
 }
 
 [data-theme="obsidian-dark"] {
-  --bg-canvas: #121110;
-  --bg-surface: #1C1A18;
-  --bg-surface-elevated: #24211E;
+  --bg-canvas: #000;
+  --bg-surface: #141210;
+  --bg-surface-elevated: #24211e;
   --bg-chrome-glass: rgba(28, 26, 24, 0.84);
-  --border-subtle: #302B27;
-  --border-strong: #4A423B;
-  --text-primary: #EDE6DA;
-  --text-secondary: #C5B9AA;
-  --text-muted: #8E8275;
-  --accent-primary: #C49A74;
-  --accent-hover: #D4AE8B;
-  --accent-soft: #2D2620;
-  --status-malicious: #F97066;
+  --border-subtle: #302b27;
+  --border-strong: #4a423b;
+  --text-primary: #ede6da;
+  --text-secondary: #c5b9aa;
+  --text-muted: #b6a99f;
+  --accent-primary: #c49a74;
+  --accent-hover: #d4ae8b;
+  --accent-soft: #2d2620;
+  --status-malicious: #f97066;
   --status-malicious-bg: rgba(180, 35, 24, 0.18);
-  --status-suspicious: #FDB022;
+  --status-suspicious: #fdb022;
   --status-suspicious-bg: rgba(181, 71, 8, 0.18);
-  --status-context: #84CAFF;
+  --status-context: #84caff;
   --status-context-bg: rgba(23, 92, 211, 0.18);
-  --status-healthy: #6CE9A6;
+  --status-healthy: #6ce9a6;
   --status-healthy-bg: rgba(6, 118, 71, 0.18);
-  --status-unknown: #98A2B3;
+  --status-unknown: #98a2b3;
   --status-unknown-bg: rgba(71, 84, 103, 0.22);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root, [data-theme="mocha-light"], [data-theme="obsidian-dark"] {
+  :root,
+  [data-theme="mocha-light"],
+  [data-theme="obsidian-dark"] {
     --transition-fast: 0ms;
   }
+}
+
+:root {
+  --sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: Consolas, monospace;
+  --display: Georgia, serif;
+  --caption: 12px;
+  --body: 14px;
+  --heading: clamp(28px, 3vw, 38px);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --gutter: clamp(16px, 3vw, 52px);
+  --ink: #fff8ee;
+  --bronze: #e7ad73;
+  --espresso: #281a14;
+  --glow: #63432e;
+  --on-accent: white;
+  --rim: rgba(255, 255, 255, 0.15);
+  --veil: rgba(18, 12, 8, 0.45);
+  --blur: 18px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --enter: 340ms var(--ease);
+  --panel: linear-gradient(112deg, var(--espresso) 40%, var(--glow));
+}
+[data-theme="obsidian-dark"] {
+  color-scheme: dark;
+  --on-accent: #160e08;
+  --espresso: #130e0b;
+  --glow: #452c1c;
+  --rim: rgba(255, 255, 255, 0.06);
+  --bg-chrome-glass: rgba(14, 12, 11, 0.9);
+}
+
+:root {
+  --label: 11px;
+  --compact: 13px;
+  --section: 16px;
+  --value: 18px;
+  --metric: 26px;
+  --wordmark: 29px;
+  --overlay-blur: 5px;
+  --rise: 7px;
 }

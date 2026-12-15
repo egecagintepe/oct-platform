@@ -1,3 +1,7 @@
+import { Button } from "../components/Button";
+import { DataTable } from "../components/DataTable";
+import { Distribution, Ridge } from "../components/Studio";
+import { ShieldAlert, Database } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { StatusBadge } from "../components/StatusBadge";
@@ -25,7 +29,11 @@ interface SourcesResp {
   }>;
 }
 
-export function CommandCenterView({ onQuickLookup }: { onQuickLookup: (q: string) => void }) {
+export function CommandCenterView({
+  onQuickLookup,
+}: {
+  onQuickLookup: (q: string) => void;
+}) {
   const coverage = useQuery({
     queryKey: ["coverage"],
     queryFn: () => apiFetch<CoverageResp>("/coverage"),
@@ -39,76 +47,64 @@ export function CommandCenterView({ onQuickLookup }: { onQuickLookup: (q: string
   const gaps = coverage.data?.coverage_gaps || {};
   const enabledSources = (sources.data?.sources || []).filter((s) => s.enabled);
 
+  const data = coverage.data?.breakdown;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div>
-        <h2 style={{ margin: "0 0 4px 0", fontSize: 20 }}>Command Center</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Real PostgreSQL coverage, approved feed health, and explicit coverage gaps.
-        </p>
+    <div className="stack">
+      <div className="between">
+        <h2>Command Center</h2>
+        <Button
+          onClick={() => {
+            void coverage.refetch();
+            void sources.refetch();
+          }}
+          disabled={coverage.isFetching || sources.isFetching}
+        >
+          Refresh
+        </Button>
       </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
-        {coverage.data?.breakdown && (
-          <>
-            <div className="card">
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>LIVE ACTIVE IOCs</div>
-              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6, color: "var(--status-malicious)" }}>
-                {coverage.data.breakdown.live_active_iocs.toLocaleString()}
+      <section className="hero">
+        <Ridge />
+        <small>
+          <Database size={15} /> Intelligence coverage
+        </small>
+        {data ? (
+          <div className="metrics">
+            {[
+              ["Live active IOCs", data.live_active_iocs],
+              ["Historical research", data.historical_research_iocs],
+              ["Context only", data.context_only_records],
+            ].map(([label, n]) => (
+              <div key={label}>
+                <strong>{n.toLocaleString()}</strong>
+                {label}
               </div>
-            </div>
-            <div className="card">
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>HISTORICAL RESEARCH</div>
-              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>
-                {coverage.data.breakdown.historical_research_iocs.toLocaleString()}
-              </div>
-            </div>
-            <div className="card">
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>CONTEXT-ONLY</div>
-              <div className="mono" style={{ fontSize: 24, fontWeight: 700, marginTop: 6, color: "var(--status-context)" }}>
-                {coverage.data.breakdown.context_only_records.toLocaleString()}
-              </div>
-            </div>
-          </>
-        )}
-        {Object.entries(counts).map(([obsType, total]) => (
-          <div className="card" key={obsType}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)", textTransform: "uppercase" }}>
-              {obsType} {obsType === "cve" ? "(context)" : ""}
-            </div>
-            <div className="mono" style={{ fontSize: 26, fontWeight: 700, marginTop: 6 }}>
-              {total.toLocaleString()}
-            </div>
+            ))}
           </div>
-        ))}
-        {Object.keys(counts).length === 0 && (
-          <div className="card">No observables ingested yet. Sync approved feeds in Feed Center.</div>
+        ) : (
+          <p>{coverage.isLoading ? "Loading…" : "Breakdown unavailable"}</p>
         )}
-      </div>
-
-      <div className="card">
-        <h3 style={{ margin: "0 0 10px 0", fontSize: 15 }}>Coverage Gaps & External Blockers</h3>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {Object.entries(gaps).map(([k, desc]) => (
-            <div
-              key={k}
-              style={{
-                padding: "10px 12px",
-                borderRadius: "var(--radius-sm)",
-                background: "var(--status-suspicious-bg)",
-                color: "var(--status-suspicious)",
-                fontSize: 13,
-              }}
-            >
-              <strong>{k}:</strong> {desc}
-            </div>
-          ))}
+      </section>
+      {coverage.data && (
+        <div className="split">
+          <Distribution counts={counts} />
+          <section className="card stack">
+            <h3>
+              <ShieldAlert size={18} /> Coverage gaps ·{" "}
+              {Object.keys(gaps).length}
+            </h3>
+            {Object.entries(gaps).map(([name, desc]) => (
+              <div className="gap" key={name}>
+                <strong>{name.replaceAll("_", " ")}</strong>
+                <p>{desc}</p>
+              </div>
+            ))}
+            {!Object.keys(gaps).length && <p>No gaps reported</p>}
+          </section>
         </div>
-      </div>
-
-      <div className="card">
-        <h3 style={{ margin: "0 0 12px 0", fontSize: 15 }}>Active Approved Sources ({enabledSources.length})</h3>
-        <table className="data-table">
+      )}
+      <section className="card">
+        <h3>Active approved sources · {enabledSources.length}</h3>
+        <DataTable>
           <thead>
             <tr>
               <th>Source</th>
@@ -123,28 +119,33 @@ export function CommandCenterView({ onQuickLookup }: { onQuickLookup: (q: string
                 <td>
                   <strong>{s.name}</strong>
                   {s.is_context_only && (
-                    <span style={{ marginLeft: 8, fontSize: 11, color: "var(--text-muted)" }}>[context-only]</span>
+                    <span className="muted">[context-only]</span>
                   )}
                 </td>
-                <td><StatusBadge state={s.license_status} /></td>
-                <td><StatusBadge state={s.health_status} /></td>
-                <td className="mono" style={{ fontSize: 12 }}>
-                  {s.last_successful_fetch_at ? new Date(s.last_successful_fetch_at).toLocaleString() : "Never"}
+                <td>
+                  <StatusBadge state={s.license_status} />
+                </td>
+                <td>
+                  <StatusBadge state={s.health_status} />
+                </td>
+                <td className="mono">
+                  {s.last_successful_fetch_at
+                    ? new Date(s.last_successful_fetch_at).toLocaleString()
+                    : "Never"}
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
-
-      <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <span style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Test a quick local lookup against Spamhaus CIDR or CERT PL domains:
-        </span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button className="btn" onClick={() => onQuickLookup("1.10.16.42")}>Lookup 1.10.16.42</button>
-          <button className="btn" onClick={() => onQuickLookup("nonexistent-check.example")}>Lookup No-Hit</button>
-        </div>
+        </DataTable>
+      </section>
+      <div className="row">
+        <span>Try a local lookup</span>{" "}
+        <Button onClick={() => onQuickLookup("1.10.16.42")}>
+          Lookup 1.10.16.42
+        </Button>
+        <Button onClick={() => onQuickLookup("nonexistent-check.example")}>
+          Lookup No-Hit
+        </Button>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { DataTable } from "../components/DataTable";
 import { ChangeEvent, useState } from "react";
 import { apiFetch } from "../api/client";
 import { StatusBadge } from "../components/StatusBadge";
@@ -43,43 +44,71 @@ export function LogAnalyzerView() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="stack">
       <div>
-        <h2 style={{ margin: "0 0 4px 0", fontSize: 20 }}>Local Log Analyzer</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Streaming local log matching with credential masking and zero external egress (egress=0).
+        <h2>Local Log Analyzer</h2>
+        <p>
+          Scan a local file for matching indicators. Credentials are masked and
+          no data leaves the workspace.
         </p>
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <input type="file" accept=".log,.txt,.csv,.jsonl" onChange={onFileChange} aria-label="Select local log file" />
+      <div className="card stack">
+        <label className="file">
+          <strong>Choose a log for local analysis</strong>
+          <span>LOG · TXT · CSV · JSONL</span>
+          <input
+            type="file"
+            accept=".log,.txt,.csv,.jsonl"
+            onChange={onFileChange}
+            aria-label="Select local log file"
+          />
+        </label>
         {busy && <span>Scanning locally...</span>}
-        {error && <span style={{ color: "var(--status-malicious)" }}>{error}</span>}
+        {error && <span className="danger">{error}</span>}
       </div>
 
       {result && (
         <>
-          <div className="card" style={{ display: "flex", gap: 18, fontSize: 13.5 }}>
-            <span><strong>Bytes:</strong> {result.bytes_scanned.toLocaleString()}</span>
-            <span><strong>Lines:</strong> {result.lines_scanned.toLocaleString()}</span>
-            <span><strong>Matches:</strong> {result.match_count}</span>
-            <span><strong>External Egress:</strong> {result.egress_bytes} bytes</span>
+          <div className="card row">
+            <span>
+              <strong>Bytes:</strong> {result.bytes_scanned.toLocaleString()}
+            </span>
+            <span>
+              <strong>Lines:</strong> {result.lines_scanned.toLocaleString()}
+            </span>
+            <span>
+              <strong>Matches:</strong> {result.match_count}
+            </span>
+            <span>
+              <strong>External Egress:</strong> {result.egress_bytes} bytes
+            </span>
           </div>
-          <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-            <table className="data-table">
-              <thead><tr><th>Line</th><th>Observable</th><th>Match</th><th>State</th><th>Masked Context</th></tr></thead>
+          <div className="card">
+            <DataTable>
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Observable</th>
+                  <th>Match</th>
+                  <th>State</th>
+                  <th>Masked Context</th>
+                </tr>
+              </thead>
               <tbody>
                 {result.matches.map((m, idx) => (
                   <tr key={idx}>
                     <td className="mono">{m.line_number}</td>
                     <td className="mono">{m.defanged_value}</td>
                     <td className="mono">{m.match_kind}</td>
-                    <td><StatusBadge state={m.state} /></td>
-                    <td className="mono" style={{ fontSize: 11.5 }}>{m.masked_context}</td>
+                    <td>
+                      <StatusBadge state={m.state} />
+                    </td>
+                    <td className="mono">{m.masked_context}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataTable>
           </div>
         </>
       )}
