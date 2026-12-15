@@ -1,13 +1,16 @@
+import { Button } from "../components/Button";
+import { Ridge } from "../components/Studio";
 import { useState, FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch, AuthMeResponse, setCsrfToken } from "../api/client";
 import { SentinelLogo } from "../components/SentinelLogo";
 
 interface LoginViewProps {
+  themeToggle: React.ReactNode;
   onSuccess: (me: AuthMeResponse) => void;
 }
 
-export function LoginView({ onSuccess }: LoginViewProps) {
+export function LoginView({ onSuccess, themeToggle }: LoginViewProps) {
   const { t } = useTranslation();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -35,26 +38,25 @@ export function LoginView({ onSuccess }: LoginViewProps) {
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        padding: "24px",
-        background: "var(--bg-canvas)",
-      }}
-    >
-      <div className="card" style={{ width: "100%", maxWidth: 400, padding: 28 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-          <SentinelLogo size={32} />
-          <div>
-            <h1 style={{ margin: 0, fontSize: 20 }}>{t("login_title")}</h1>
-            <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>{t("login_subtitle")}</p>
-          </div>
+    <main className="login">
+      <div className="hero">
+        <Ridge />
+        <div className="brand">
+          <SentinelLogo />
+          Sentinel
         </div>
-
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 500 }}>
+      </div>
+      <div className="stack">
+        <div className="between">
+          <small>SOC Workspace</small>
+          {themeToggle}
+        </div>
+        <div>
+          <h1>{t("login_title")}</h1>
+          <p>{t("login_subtitle")}</p>
+        </div>
+        <form onSubmit={handleSubmit} className="stack">
+          <label className="stack">
             {t("username")}
             <input
               className="input"
@@ -65,7 +67,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
               required
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 500 }}>
+          <label className="stack">
             {t("password")}
             <input
               className="input"
@@ -78,24 +80,15 @@ export function LoginView({ onSuccess }: LoginViewProps) {
             />
           </label>
           {error && (
-            <div
-              role="alert"
-              style={{
-                padding: "8px 12px",
-                borderRadius: "var(--radius-sm)",
-                background: "var(--status-malicious-bg)",
-                color: "var(--status-malicious)",
-                fontSize: 13,
-              }}
-            >
+            <div role="alert" className="danger">
               {error}
             </div>
           )}
-          <button type="submit" className="btn btn-primary" disabled={busy} style={{ justifyContent: "center" }}>
+          <Button type="submit" primary disabled={busy}>
             {busy ? t("loading") : t("sign_in")}
-          </button>
+          </Button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

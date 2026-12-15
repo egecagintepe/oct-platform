@@ -1,13 +1,17 @@
 networks:
   sentinel_internal:
+    name: ${COMPOSE_PROJECT_NAME:-sentinel}_internal
     driver: bridge
     internal: true
   sentinel_egress:
+    name: ${COMPOSE_PROJECT_NAME:-sentinel}_egress
     driver: bridge
 
 volumes:
   sentinel_pgdata:
+    name: ${COMPOSE_PROJECT_NAME:-sentinel}_pgdata
   sentinel_snapshots:
+    name: ${COMPOSE_PROJECT_NAME:-sentinel}_snapshots
 
 services:
   postgres:
@@ -96,6 +100,7 @@ services:
       SENTINEL_OIDC_ENABLED: ${SENTINEL_OIDC_ENABLED:-false}
     volumes:
       - sentinel_snapshots:/app/snapshots:ro
+      - ../../evidence:/app/evidence:ro
     read_only: true
     tmpfs:
       - /tmp

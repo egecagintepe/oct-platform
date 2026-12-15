@@ -1,3 +1,12 @@
+import { Button } from "../components/Button";
+import {
+  Settings2,
+  PanelLeft,
+  PanelsTopLeft,
+  ChevronRight,
+} from "lucide-react";
+import { Modal, Gallery, Toast } from "../components/Studio";
+import { useIsFetching } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -52,16 +61,24 @@ type TabKey =
   | "detection"
   | "maintenance"
   | "feeds"
-  | "admin";
+  | "admin"
+  | "gallery";
 
 export function App() {
   const { t, i18n } = useTranslation();
+  const [settings, setSettings] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [notice, setNotice] = useState("");
+  const fetching = useIsFetching();
   const qc = useQueryClient();
   const [me, setMe] = useState<AuthMeResponse | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [tab, setTab] = useState<TabKey>("command");
   const [lookupSeed, setLookupSeed] = useState<string | undefined>(undefined);
-  const [theme, setTheme] = useState<"mocha-light" | "obsidian-dark">("mocha-light");
+  const [theme, setTheme] = useState<"mocha-light" | "obsidian-dark">(
+    "mocha-light",
+  );
+  const [lookupVersion, repeatLookup] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
 
@@ -70,13 +87,18 @@ export function App() {
       .then((res) => {
         if (res.csrf_token) setCsrfToken(res.csrf_token);
         setMe(res);
-        if (res.preferences.theme === "obsidian-dark") setTheme("obsidian-dark");
-        if (res.preferences.language) void i18n.changeLanguage(res.preferences.language);
+        if (res.preferences.theme === "obsidian-dark")
+          setTheme("obsidian-dark");
+        if (res.preferences.language)
+          void i18n.changeLanguage(res.preferences.language);
       })
       .catch(() => setMe(null))
       .finally(() => setAuthChecked(true));
   }, [i18n]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, lookupVersion]);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
@@ -85,20 +107,49 @@ export function App() {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((v) => !v);
+        if (me) {
+          setSettings(false);
+          setDrawer(false);
+          setPaletteOpen((v) => !v);
+        }
       } else if (e.key === "Escape") {
         setPaletteOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [me]);
 
+  useEffect(
+    () =>
+      qc.getMutationCache().subscribe((event) => {
+        if (event.type === "updated" && event.action.type === "error")
+          setNotice("Action failed. Check access and try again.");
+      }),
+    [qc],
+  );
+  useEffect(
+    () =>
+      qc.getQueryCache().subscribe((event) => {
+        if (event.type === "updated" && event.action.type === "error")
+          setNotice("Unable to load data. " + event.action.error.message);
+      }),
+    [qc],
+  );
+  useEffect(() => {
+    if (notice) {
+      const id = setTimeout(() => setNotice(""), 5000);
+      return () => clearTimeout(id);
+    }
+  }, [notice]);
   async function handleLogout() {
     await apiFetch("/auth/logout", { method: "POST" }).catch(() => {});
     setCsrfToken(null);
     qc.clear();
     setMe(null);
+    setTab("command");
+    setLookupSeed(undefined);
+    setPaletteQuery("");
   }
 
   function toggleTheme() {
@@ -107,8 +158,12 @@ export function App() {
     if (me) {
       void apiFetch("/auth/preferences", {
         method: "PUT",
-        body: JSON.stringify({ theme: next, language: i18n.language === "tr" ? "tr" : "en", density: "comfortable" }),
-      });
+        body: JSON.stringify({
+          theme: next,
+          language: i18n.language === "tr" ? "tr" : "en",
+          density: "comfortable",
+        }),
+      }).catch(() => setNotice("Preference could not be saved"));
     }
   }
 
@@ -119,173 +174,285 @@ export function App() {
       void apiFetch("/auth/preferences", {
         method: "PUT",
         body: JSON.stringify({ theme, language: next, density: "comfortable" }),
-      });
+      }).catch(() => setNotice("Preference could not be saved"));
     }
   }
 
+  const themeToggle = (
+    <button className="icon" onClick={toggleTheme} aria-label="Toggle theme">
+      {theme === "mocha-light" ? <Moon size={18} /> : <Sun size={18} />}
+    </button>
+  );
   if (!authChecked) {
-    return <div style={{ padding: 32 }}>{t("loading")}</div>;
+    return (
+      <div className="notice" role="status">
+        {t("loading")}
+      </div>
+    );
   }
 
   if (!me) {
     return (
       <LoginView
+        themeToggle={themeToggle}
         onSuccess={(userMe) => {
           setMe(userMe);
-          if (userMe.preferences.theme === "obsidian-dark") setTheme("obsidian-dark");
+          if (userMe.preferences.theme === "obsidian-dark")
+            setTheme("obsidian-dark");
         }}
       />
     );
   }
 
-  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-    { key: "command", label: t("nav_command_center"), icon: <Activity size={16} /> },
-    { key: "lookup", label: t("nav_lookup"), icon: <Search size={16} /> },
-    { key: "explorer", label: t("nav_explorer"), icon: <Compass size={16} /> },
-    { key: "paste", label: t("nav_smart_paste"), icon: <ClipboardPaste size={16} /> },
-    { key: "watchlists", label: t("nav_watchlists"), icon: <Bell size={16} /> },
-    { key: "investigations", label: t("nav_investigations"), icon: <FolderKanban size={16} /> },
-    { key: "logs", label: t("nav_log_analyzer"), icon: <FileSearch size={16} /> },
-    { key: "automation", label: t("nav_automation"), icon: <Workflow size={16} /> },
-    { key: "integrations", label: t("nav_integrations"), icon: <Share2 size={16} /> },
-    { key: "vulns", label: t("nav_intel_graph"), icon: <Network size={16} /> },
-    { key: "detection", label: "Detection Center", icon: <Shield size={16} /> },
-    { key: "feeds", label: t("nav_feeds"), icon: <Database size={16} /> },
-    { key: "maintenance", label: "Maintenance", icon: <Wrench size={16} /> },
-    { key: "admin", label: t("nav_admin"), icon: <ShieldCheck size={16} /> },
-  ];
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <SentinelLogo size={24} />
-          <strong style={{ fontSize: 15, letterSpacing: "-0.01em" }}>{t("app_name")}</strong>
-          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>SOC Workspace</span>
-        </div>
-
-        <button
-          className="btn"
-          style={{ minWidth: 280, justifyContent: "space-between", color: "var(--text-muted)" }}
-          onClick={() => setPaletteOpen(true)}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Search size={14} /> {t("search_placeholder")}
-          </span>
-        </button>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button className="btn" onClick={toggleLang} aria-label="Toggle language">
-            {i18n.language.toUpperCase()}
-          </button>
-          <button className="btn" onClick={toggleTheme} aria-label="Toggle theme">
-            {theme === "mocha-light" ? <Moon size={15} /> : <Sun size={15} />}
-          </button>
-          <span style={{ fontSize: 12.5, color: "var(--text-secondary)", padding: "0 6px" }}>
-            {me.user.username} ({me.user.role})
-          </span>
-          <button className="btn" onClick={handleLogout} aria-label={t("sign_out")}>
-            <LogOut size={15} />
-          </button>
-        </div>
-      </header>
-
-      <nav className="sidebar" aria-label="Primary Navigation">
-        {navItems.map((item) => (
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> =
+    [
+      {
+        key: "command",
+        label: t("nav_command_center"),
+        icon: <Activity size={16} />,
+      },
+      { key: "lookup", label: t("nav_lookup"), icon: <Search size={16} /> },
+      {
+        key: "explorer",
+        label: t("nav_explorer"),
+        icon: <Compass size={16} />,
+      },
+      {
+        key: "paste",
+        label: t("nav_smart_paste"),
+        icon: <ClipboardPaste size={16} />,
+      },
+      {
+        key: "watchlists",
+        label: t("nav_watchlists"),
+        icon: <Bell size={16} />,
+      },
+      {
+        key: "investigations",
+        label: t("nav_investigations"),
+        icon: <FolderKanban size={16} />,
+      },
+      {
+        key: "logs",
+        label: t("nav_log_analyzer"),
+        icon: <FileSearch size={16} />,
+      },
+      {
+        key: "automation",
+        label: t("nav_automation"),
+        icon: <Workflow size={16} />,
+      },
+      {
+        key: "integrations",
+        label: t("nav_integrations"),
+        icon: <Share2 size={16} />,
+      },
+      {
+        key: "vulns",
+        label: t("nav_intel_graph"),
+        icon: <Network size={16} />,
+      },
+      {
+        key: "detection",
+        label: "Detection Center",
+        icon: <Shield size={16} />,
+      },
+      { key: "feeds", label: t("nav_feeds"), icon: <Database size={16} /> },
+      { key: "maintenance", label: "Maintenance", icon: <Wrench size={16} /> },
+      { key: "admin", label: t("nav_admin"), icon: <ShieldCheck size={16} /> },
+      {
+        key: "gallery",
+        label: "Design System",
+        icon: <PanelsTopLeft size={16} />,
+      },
+    ];
+  const current = navItems.find((item) => item.key === tab)!;
+  const group = (index: number) =>
+    index < 4 ? "Intelligence" : index < 11 ? "Operations" : "System";
+  const go = (key: TabKey) => {
+    setTab(key);
+    setDrawer(false);
+    setPaletteOpen(false);
+    setPaletteQuery("");
+  };
+  const navigation = (
+    <nav aria-label="Primary Navigation">
+      {navItems.map((item, index) => (
+        <div key={item.key}>
+          {[0, 4, 11].includes(index) && <small>{group(index)}</small>}
           <button
-            key={item.key}
             className="nav-btn"
-            data-active={tab === item.key}
-            onClick={() => setTab(item.key)}
+            aria-current={tab === item.key ? "page" : undefined}
+            onClick={() => go(item.key)}
           >
             {item.icon}
             {item.label}
           </button>
-        ))}
-      </nav>
-
-      <main className="main-area">
-        {tab === "command" && (
-          <CommandCenterView
-            onQuickLookup={(q) => {
-              setLookupSeed(q);
-              setTab("lookup");
-            }}
-          />
-        )}
-        {tab === "lookup" && <LookupView initialQuery={lookupSeed} />}
-        {tab === "explorer" && (
-          <ExplorerView
-            onInspect={(canon) => {
-              setLookupSeed(canon);
-              setTab("lookup");
-            }}
-          />
-        )}
-        {tab === "paste" && <SmartPasteView />}
-        {tab === "watchlists" && <WatchlistsView />}
-        {tab === "investigations" && <InvestigationsView />}
-        {tab === "logs" && <LogAnalyzerView />}
-        {tab === "automation" && <AutomationView userRole={me.user.role} />}
-        {tab === "integrations" && <IntegrationHubView userRole={me.user.role} />}
-        {tab === "vulns" && <VulnIntelView />}
-        {tab === "detection" && <DetectionCenterView userRole={me.user.role} />}
-        {tab === "feeds" && <FeedCenterView userRole={me.user.role} />}
-        {tab === "maintenance" && <MaintenanceView />}
-        {tab === "admin" && <AdminView userRole={me.user.role} />}
-      </main>
-
-      {paletteOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Quick Lookup Command Palette"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.45)",
-            display: "grid",
-            placeItems: "start center",
-            paddingTop: "14vh",
-            zIndex: 50,
-          }}
-          onClick={() => setPaletteOpen(false)}
-        >
-          <div
-            className="card"
-            style={{
-              width: "100%",
-              maxWidth: 540,
-              background: "var(--bg-chrome-glass)",
-              backdropFilter: "blur(16px)",
-              boxShadow: "var(--shadow-md)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (paletteQuery.trim()) {
-                  setLookupSeed(paletteQuery.trim());
-                  setTab("lookup");
-                  setPaletteOpen(false);
-                  setPaletteQuery("");
-                }
-              }}
-              style={{ display: "flex", gap: 8 }}
-            >
-              <input
-                autoFocus
-                className="input mono"
-                placeholder="Type IP, domain, URL, hash, or CVE and press Enter..."
-                value={paletteQuery}
-                onChange={(e) => setPaletteQuery(e.target.value)}
-              />
-              <button type="submit" className="btn btn-primary">Go</button>
-            </form>
-          </div>
         </div>
+      ))}
+    </nav>
+  );
+  return (
+    <div className="app-shell">
+      <aside>
+        <div className="brand">
+          <SentinelLogo />
+          Sentinel
+        </div>
+        {navigation}
+        <div className="profile">
+          <button onClick={() => setSettings(true)}>
+            <b>{me.user.username[0]}</b>
+            <span>
+              {me.user.username}
+              <em>{me.user.role}</em>
+            </span>
+          </button>
+          <button
+            className="icon"
+            aria-label={t("sign_out")}
+            onClick={handleLogout}
+          >
+            <LogOut size={17} />
+          </button>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <button
+            className="icon mobile"
+            aria-label="Menu"
+            onClick={() => setDrawer(true)}
+          >
+            <PanelLeft size={18} />
+          </button>
+          <div className="crumb">
+            {group(navItems.indexOf(current))}
+            <ChevronRight size={14} />
+            <strong>{current.label}</strong>
+          </div>
+          <button className="finder" onClick={() => setPaletteOpen(true)}>
+            <Search size={16} />
+            Quick lookup <kbd>Ctrl K</kbd>
+          </button>
+          {themeToggle}
+          <button
+            className="icon"
+            aria-label="Settings"
+            onClick={() => setSettings(true)}
+          >
+            <Settings2 size={18} />
+          </button>
+          {fetching > 0 && <progress aria-label={t("loading")} />}
+        </header>
+        <main key={tab} className="main-area">
+          {tab === "gallery" && <Gallery />}
+          {tab === "command" && (
+            <CommandCenterView
+              onQuickLookup={(q) => {
+                setLookupSeed(q);
+                setTab("lookup");
+              }}
+            />
+          )}
+          {tab === "lookup" && (
+            <LookupView key={lookupVersion} initialQuery={lookupSeed} />
+          )}
+          {tab === "explorer" && (
+            <ExplorerView
+              onInspect={(canon) => {
+                setLookupSeed(canon);
+                setTab("lookup");
+              }}
+            />
+          )}
+          {tab === "paste" && <SmartPasteView />}
+          {tab === "watchlists" && <WatchlistsView />}
+          {tab === "investigations" && <InvestigationsView />}
+          {tab === "logs" && <LogAnalyzerView />}
+          {tab === "automation" && <AutomationView userRole={me.user.role} />}
+          {tab === "integrations" && (
+            <IntegrationHubView userRole={me.user.role} />
+          )}
+          {tab === "vulns" && <VulnIntelView />}
+          {tab === "detection" && (
+            <DetectionCenterView userRole={me.user.role} />
+          )}
+          {tab === "feeds" && <FeedCenterView userRole={me.user.role} />}
+          {tab === "maintenance" && <MaintenanceView />}
+          {tab === "admin" && <AdminView userRole={me.user.role} />}
+        </main>
+      </div>
+      {drawer && (
+        <Modal title="Sentinel" close={() => setDrawer(false)}>
+          {navigation}
+          <Button
+            onClick={() => {
+              setDrawer(false);
+              void handleLogout();
+            }}
+          >
+            {t("sign_out")}
+          </Button>
+        </Modal>
       )}
+      {settings && (
+        <Modal title="Settings" close={() => setSettings(false)}>
+          <p>
+            {me.user.username} · {me.user.role}
+          </p>
+          <div className="between">
+            {theme === "mocha-light" ? "Mocha Light" : "Obsidian Dark"}
+            {themeToggle}
+          </div>
+          <div className="between">
+            Language
+            <Button onClick={toggleLang}>{i18n.language.toUpperCase()}</Button>
+          </div>
+        </Modal>
+      )}
+      {paletteOpen && (
+        <Modal title="Quick lookup" close={() => setPaletteOpen(false)}>
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (paletteQuery.trim()) {
+                repeatLookup((v) => v + 1);
+                setLookupSeed(paletteQuery.trim());
+                go("lookup");
+              }
+            }}
+          >
+            <input
+              aria-label="Quick lookup"
+              className="input mono"
+              placeholder="IP, domain, URL, hash, CVE…"
+              value={paletteQuery}
+              onChange={(e) => setPaletteQuery(e.target.value)}
+            />
+            <Button primary>Lookup</Button>
+          </form>
+          <nav>
+            {navItems
+              .filter((item) =>
+                item.label.toLowerCase().includes(paletteQuery.toLowerCase()),
+              )
+              .slice(0, 5)
+              .map((item) => (
+                <button
+                  className="nav-btn"
+                  key={item.key}
+                  onClick={() => go(item.key)}
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              ))}
+          </nav>
+        </Modal>
+      )}
+      {notice && <Toast error>{notice}</Toast>}
     </div>
   );
 }

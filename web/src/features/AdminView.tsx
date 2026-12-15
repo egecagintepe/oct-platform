@@ -1,3 +1,4 @@
+import { DataTable } from "../components/DataTable";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 
@@ -22,23 +23,26 @@ export function AdminView({ userRole }: { userRole: string }) {
   if (userRole !== "admin") {
     return (
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Admin & Audit</h2>
-        <p>Requires <strong>admin</strong> role.</p>
+        <h2>Admin & Audit</h2>
+        <p>
+          Requires <strong>admin</strong> role.
+        </p>
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="stack">
       <div>
-        <h2 style={{ margin: "0 0 4px 0", fontSize: 20 }}>Admin & Hash-Chained Audit Log</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Tamper-evident audit trail for authentication, source governance, and approvals.
+        <h2>Admin & Hash-Chained Audit Log</h2>
+        <p>
+          Tamper-evident audit trail for authentication, source governance, and
+          approvals.
         </p>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="data-table">
+      <div className="card">
+        <DataTable>
           <thead>
             <tr>
               <th>ID</th>
@@ -55,13 +59,17 @@ export function AdminView({ userRole }: { userRole: string }) {
                 <td className="mono">#{l.id}</td>
                 <td>{l.actor_name}</td>
                 <td className="mono">{l.action}</td>
-                <td className="mono">{l.target_type}:{l.target_id}</td>
-                <td className="mono" style={{ fontSize: 11 }}>{l.entry_hash.slice(0, 16)}...</td>
-                <td className="mono" style={{ fontSize: 12 }}>{new Date(l.created_at).toLocaleString()}</td>
+                <td className="mono">
+                  {l.target_type}:{l.target_id}
+                </td>
+                <td className="mono">{l.entry_hash.slice(0, 16)}...</td>
+                <td className="mono">
+                  {new Date(l.created_at).toLocaleString()}
+                </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataTable>
       </div>
     </div>
   );
