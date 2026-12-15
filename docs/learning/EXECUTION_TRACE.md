@@ -65,3 +65,7 @@ This document traces the exact runtime call chains of **OCT** (internal Python p
 - **Entry:** `scripts/maintenance_pipeline.py::run_maintenance(simulate_failure=...)`
   - **Chain:** `pip_audit` -> `npm audit` -> `scripts/generate_sbom.py` -> `pytest` gate -> Ed25519 sign & tamper check -> updates `evidence/aegis03/maintenance_state.json`.
   - **Failure Gate:** If test or audit fails, blocks release promotion, retains `last_successful_release`, and appends to `rollback_history`. Exposed via `GET /api/v1/maintenance/status`.
+
+## 11. Quick Connect, Source Builder & Internal Sightings
+- **Quick Connect:** `src/sentinel/api/routes_connect.py::create_connector` -> validates product in `CATALOG_BY_KEY`, rejects `NOT_SUPPORTED` (`sftp`), hashes secret, generates `auto_config`. `test_connector_connection` runs `validate_egress_target` + `assert_public_dns_resolution`.
+- **Internal Sightings:** `create_internal_sighting` -> normalizes IOC via `normalize_observable`, stores in `internal_sightings` (never queried by `query_export_eligible_claims`).

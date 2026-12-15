@@ -100,6 +100,10 @@ async def test_pg_ingestion_dedup_quarantine_and_lookup() -> None:
         assert no_hit.assessment["state"] == "no_data"
 
         # 9. Job queue SKIP LOCKED & fencing
+        from sentinel.store.models import Job
+        for old_j in session.scalars(select(Job).where(Job.status.in_(["pending", "running"]))).all():
+            old_j.status = "completed"
+        session.commit()
         j = enqueue_job(session, "test_job", "res_1", {"k": "v"})
         session.commit()
         claimed = claim_next_job(session, "worker-a", lease_seconds=60)

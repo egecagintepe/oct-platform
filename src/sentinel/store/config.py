@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", env_file=".env", extra="ignore")
 
     env: str = "development"
+    edition: str = "community"  # community | enterprise
     web_port: int = 18400
     api_port: int = 18401
 

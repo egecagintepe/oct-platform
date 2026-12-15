@@ -11,6 +11,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from sentinel.api.routes_automation import router as automation_router
+from sentinel.api.routes_connect import router as connect_router
 from sentinel.api.routes_detection import router as detection_router
 from sentinel.api.routes_intel import router as intel_router
 from sentinel.api.routes_taxii import router as taxii_router
@@ -408,5 +409,6 @@ def create_app() -> FastAPI:
     app.include_router(intel_router)
     app.include_router(detection_router)
     app.include_router(taxii_router)
+    app.include_router(connect_router)
 
     return app

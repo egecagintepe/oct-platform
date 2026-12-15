@@ -39,6 +39,9 @@ def test_taxii_detection_idor_job_retry_and_audit_chain() -> None:
         session.commit()
 
         # 1. Job Retry, Dead-Letter & Lease Expiry Recovery
+        for old_j in session.scalars(select(Job).where(Job.status.in_(["pending", "running"]))).all():
+            old_j.status = "completed"
+        session.commit()
         j = enqueue_job(session, "test_retry", "res_retry", {"x": 1})
         j.max_attempts = 2
         session.commit()

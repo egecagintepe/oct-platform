@@ -466,3 +466,59 @@ class DetectionRule(Base):
     validation_ok: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class IntegrationConnector(Base):
+    __tablename__ = "integration_connectors"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    product_key: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    product_version: Mapped[str] = mapped_column(String(64), default="latest", nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    endpoint_url: Mapped[str] = mapped_column(String(512), default="", nullable=False)
+    auth_type: Mapped[str] = mapped_column(String(32), default="none", nullable=False)  # none | bearer | api_key | basic | hmac
+    secret_hint: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    secret_hash: Mapped[str] = mapped_column(String(128), default="", nullable=False)
+    field_mapping: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    ioc_types: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    min_confidence: Mapped[str] = mapped_column(String(16), default="medium", nullable=False)
+    sync_interval_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    dry_run_ok: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    health_status: Mapped[str] = mapped_column(String(32), default="not_run", nullable=False)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class CustomSourceDef(Base):
+    __tablename__ = "custom_sources"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    source_format: Mapped[str] = mapped_column(String(16), nullable=False)  # json | csv | txt | jsonl | stix | taxii
+    endpoint_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    allowed_host: Mapped[str] = mapped_column(String(255), nullable=False)
+    auth_type: Mapped[str] = mapped_column(String(32), default="none", nullable=False)
+    field_mapping: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    license_policy: Mapped[str] = mapped_column(String(64), default="internal_only", nullable=False)
+    sync_interval_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    last_status: Mapped[str] = mapped_column(String(32), default="not_run", nullable=False)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class InternalSighting(Base):
+    __tablename__ = "internal_sightings"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    observable_key: Mapped[str] = mapped_column(String(512), nullable=False, index=True)
+    obs_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_system: Mapped[str] = mapped_column(String(128), nullable=False)
+    severity: Mapped[str] = mapped_column(String(16), default="medium", nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

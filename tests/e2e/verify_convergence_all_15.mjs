@@ -59,7 +59,7 @@ const screens = [
   ["06_investigations", "Investigations", "Investigation Workspace"],
   ["07_logs", "Log Analyzer", "Local Log Analyzer"],
   ["08_automation", "Automation", "Automation Center"],
-  ["09_integrations", "Integration Hub", "Preview"],
+  ["09_integrations", "Integration Hub", "Quick Connect Wizard"],
   ["10_vulns", "Threat Graph & KEV", "Vulnerability Intelligence"],
   ["11_detection", "Detection Center", "Validate & Save Draft"],
   ["12_feeds", "Feed Center", "CERT Polska Warning List"],

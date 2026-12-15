@@ -89,6 +89,7 @@ services:
         condition: service_completed_successfully
     environment:
       SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_EDITION: ${OCT_EDITION:-community}
       SENTINEL_DB_HOST: postgres
       SENTINEL_DB_PORT: 5432
       SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
@@ -125,6 +126,7 @@ services:
         condition: service_started
     environment:
       SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_EDITION: ${OCT_EDITION:-community}
       SENTINEL_DB_HOST: postgres
       SENTINEL_DB_PORT: 5432
       SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
@@ -160,6 +162,7 @@ services:
         condition: service_completed_successfully
     environment:
       SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_EDITION: ${OCT_EDITION:-community}
       SENTINEL_DB_HOST: postgres
       SENTINEL_DB_PORT: 5432
       SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}

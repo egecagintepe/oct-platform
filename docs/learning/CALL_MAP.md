@@ -55,3 +55,9 @@ This map documents the real implemented call chains, file paths, side effects, a
 - **Detection Rules**: `src/sentinel/api/routes_detection.py::create_detection_rule` -> `validate_detection_rule` (Sigma YAML / YARA syntax) -> `approve_detection_rule` (Lead/Admin) -> `export_detection_rule`.
 - **TAXII 2.1**: `src/sentinel/api/routes_taxii.py` (`/api/v1/taxii2/` discovery, collections, objects) -> calls `query_export_eligible_claims` + `render_export(..., "stix2")`.
 - **Maintenance**: `src/sentinel/api/routes_detection.py::get_maintenance_status` reads `evidence/phase06/sbom.cdx.json` and reports version, Renovate policy, and signing status.
+
+## 9. Universal Connect, Quick Connect & Internal Sightings
+- **Catalog & Quick Connect**: `src/sentinel/connect/catalog.py::CONNECTOR_CATALOG` + `generate_connector_config` -> `src/sentinel/api/routes_connect.py` (`/api/v1/connect/connectors`, `/test`, `/dry-run`, `/retry`, `/disconnect`). Enforces HTTPS & DNS-rebinding checks.
+- **Universal Source Builder**: `/api/v1/connect/custom-sources` & `/preview` (JSON/CSV/TXT/JSONL/STIX/TAXII, zero arbitrary code execution).
+- **Internal Sightings**: `/api/v1/internal/sightings` -> isolated `internal_sightings` table, excluded from external exports.
+- **CLI & SDK**: `src/sentinel/cli.py` (`oct` CLI) + `integration-kit/python-sdk/oct_sdk.py`.

@@ -1,0 +1,32 @@
+{
+  "info": {
+    "name": "OCT V1.0 API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Healthz",
+      "request": { "method": "GET", "url": "{{base_url}}/api/v1/healthz" }
+    },
+    {
+      "name": "Lookup IOC",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{oct_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"query\":\"1.10.16.42\"}" },
+        "url": "{{base_url}}/api/v1/lookup"
+      }
+    },
+    {
+      "name": "Export STIX 2.1",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{oct_token}}" }],
+        "url": "{{base_url}}/api/v1/exports/stix2?limit=50"
+      }
+    }
+  ]
+}
