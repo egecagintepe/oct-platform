@@ -1,7 +1,7 @@
 # License Notices — Operation Sentinel
 
 ## Software Dependencies
-- Backend Python packages: MIT, BSD-3-Clause, Apache-2.0, LGPL-3.0 (`psycopg`). Full component inventory in `evidence/phase06/sbom.cdx.json`.
+- Backend Python packages: MIT, BSD-3-Clause, Apache-2.0, LGPL-3.0 (`psycopg`). See `THIRD_PARTY_NOTICES.md` and `DEPENDENCY_TRUST_MATRIX.md`.
 - Frontend Node packages: MIT, Apache-2.0 (`react-aria-components`), ISC (`lucide-react`).
 
 ## Threat Intelligence & Reference Data Attribution
