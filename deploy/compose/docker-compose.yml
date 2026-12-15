@@ -1,0 +1,201 @@
+name: sentinel
+
+networks:
+  sentinel_internal:
+    name: sentinel_internal
+    driver: bridge
+    internal: true
+  sentinel_egress:
+    name: sentinel_egress
+    driver: bridge
+
+volumes:
+  sentinel_pgdata:
+    name: sentinel_pgdata
+  sentinel_snapshots:
+    name: sentinel_snapshots
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: sentinel-postgres
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+    environment:
+      POSTGRES_DB: ${SENTINEL_DB_NAME:-sentinel}
+      POSTGRES_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set}
+    volumes:
+      - sentinel_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SENTINEL_DB_USER:-sentinel_app} -d ${SENTINEL_DB_NAME:-sentinel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  egress-proxy:
+    build:
+      context: ../..
+      dockerfile: deploy/proxy/Dockerfile.egress
+    container_name: sentinel-egress-proxy
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+      - sentinel_egress
+    read_only: true
+    tmpfs:
+      - /var/run/squid:uid=31,gid=31
+      - /var/cache/squid:uid=31,gid=31
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile.backend
+    container_name: sentinel-migrate
+    networks:
+      - sentinel_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SENTINEL_DB_HOST: postgres
+      SENTINEL_DB_PORT: 5432
+      SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
+      SENTINEL_DB_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set}
+      SENTINEL_SESSION_SECRET: ${SENTINEL_SESSION_SECRET:?SENTINEL_SESSION_SECRET must be set}
+      SENTINEL_BOOTSTRAP_ADMIN_USER: ${SENTINEL_BOOTSTRAP_ADMIN_USER:-admin}
+      SENTINEL_BOOTSTRAP_TOKEN: ${SENTINEL_BOOTSTRAP_TOKEN:-}
+    command: ["sh", "-c", "alembic upgrade head && python -m sentinel.store.bootstrap"]
+    restart: "no"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile.backend
+    container_name: sentinel-api
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_DB_HOST: postgres
+      SENTINEL_DB_PORT: 5432
+      SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
+      SENTINEL_DB_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set}
+      SENTINEL_SESSION_SECRET: ${SENTINEL_SESSION_SECRET:?SENTINEL_SESSION_SECRET must be set}
+      SENTINEL_COOKIE_SECURE: ${SENTINEL_COOKIE_SECURE:-false}
+      SENTINEL_CORS_ORIGINS: ${SENTINEL_CORS_ORIGINS:-http://127.0.0.1:18400}
+      SENTINEL_OIDC_ENABLED: ${SENTINEL_OIDC_ENABLED:-false}
+    volumes:
+      - sentinel_snapshots:/app/snapshots:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile.backend
+    container_name: sentinel-worker
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      egress-proxy:
+        condition: service_started
+    environment:
+      SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_DB_HOST: postgres
+      SENTINEL_DB_PORT: 5432
+      SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
+      SENTINEL_DB_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set}
+      SENTINEL_SESSION_SECRET: ${SENTINEL_SESSION_SECRET:?SENTINEL_SESSION_SECRET must be set}
+      SENTINEL_EGRESS_PROXY: http://egress-proxy:3128
+      HTTP_PROXY: http://egress-proxy:3128
+      HTTPS_PROXY: http://egress-proxy:3128
+      NO_PROXY: postgres,api,localhost,127.0.0.1
+    command: ["python", "-m", "sentinel.jobs.worker"]
+    volumes:
+      - sentinel_snapshots:/app/snapshots
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  scheduler:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile.backend
+    container_name: sentinel-scheduler
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SENTINEL_ENV: ${SENTINEL_ENV:-production}
+      SENTINEL_DB_HOST: postgres
+      SENTINEL_DB_PORT: 5432
+      SENTINEL_DB_NAME: ${SENTINEL_DB_NAME:-sentinel}
+      SENTINEL_DB_USER: ${SENTINEL_DB_USER:-sentinel_app}
+      SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?SENTINEL_DB_PASSWORD must be set}
+      SENTINEL_SESSION_SECRET: ${SENTINEL_SESSION_SECRET:?SENTINEL_SESSION_SECRET must be set}
+    command: ["python", "-m", "sentinel.jobs.scheduler"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/Dockerfile.web
+    container_name: sentinel-web
+    restart: unless-stopped
+    networks:
+      - sentinel_internal
+      - sentinel_egress
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${SENTINEL_WEB_PORT:-18400}:80"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

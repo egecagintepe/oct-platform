@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 5,
+  "labels": ["dependencies", "maintenance"],
+  "packageRules": [
+    {
+      "matchDatasources": ["pypi", "npm", "docker"],
+      "groupName": "monthly-compatible-updates",
+      "schedule": ["before 6am on the first day of the month"]
+    },
+    {
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": "0 days",
+    "labels": ["security", "critical-cve"]
+  }
+}

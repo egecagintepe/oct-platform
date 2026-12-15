@@ -1,0 +1,65 @@
+/* Sentinel Theme Tokens — Mocha Light & Obsidian Dark */
+:root,
+[data-theme="mocha-light"] {
+  --bg-canvas: #F7F3EC;
+  --bg-surface: #FFFDF8;
+  --bg-surface-elevated: #FBF7F0;
+  --bg-chrome-glass: rgba(255, 253, 248, 0.82);
+  --border-subtle: #E5DCD0;
+  --border-strong: #C9B9A6;
+  --text-primary: #2B1D14;
+  --text-secondary: #5C4638;
+  --text-muted: #867062;
+  --accent-primary: #6F4E37;
+  --accent-hover: #5A3E2B;
+  --accent-soft: #EFE5D8;
+  --status-malicious: #B42318;
+  --status-malicious-bg: #FEF3F2;
+  --status-suspicious: #B54708;
+  --status-suspicious-bg: #FFFAEB;
+  --status-context: #175CD3;
+  --status-context-bg: #EFF8FF;
+  --status-healthy: #067647;
+  --status-healthy-bg: #ECFDF3;
+  --status-unknown: #475467;
+  --status-unknown-bg: #F2F4F7;
+  --shadow-sm: 0 1px 2px rgba(43, 29, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(43, 29, 20, 0.10);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="obsidian-dark"] {
+  --bg-canvas: #121110;
+  --bg-surface: #1C1A18;
+  --bg-surface-elevated: #24211E;
+  --bg-chrome-glass: rgba(28, 26, 24, 0.84);
+  --border-subtle: #302B27;
+  --border-strong: #4A423B;
+  --text-primary: #EDE6DA;
+  --text-secondary: #C5B9AA;
+  --text-muted: #8E8275;
+  --accent-primary: #C49A74;
+  --accent-hover: #D4AE8B;
+  --accent-soft: #2D2620;
+  --status-malicious: #F97066;
+  --status-malicious-bg: rgba(180, 35, 24, 0.18);
+  --status-suspicious: #FDB022;
+  --status-suspicious-bg: rgba(181, 71, 8, 0.18);
+  --status-context: #84CAFF;
+  --status-context-bg: rgba(23, 92, 211, 0.18);
+  --status-healthy: #6CE9A6;
+  --status-healthy-bg: rgba(6, 118, 71, 0.18);
+  --status-unknown: #98A2B3;
+  --status-unknown-bg: rgba(71, 84, 103, 0.22);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-theme="mocha-light"], [data-theme="obsidian-dark"] {
+    --transition-fast: 0ms;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-15T15:48:00+03:00",
+  "runtime": {
+    "python": "3.13",
+    "node": "24",
+    "postgres": "17"
+  },
+  "dependencies": [
+    {"name": "fastapi", "ecosystem": "pypi", "license": "MIT", "repo": "https://github.com/fastapi/fastapi", "status": "approved"},
+    {"name": "pydantic", "ecosystem": "pypi", "license": "MIT", "repo": "https://github.com/pydantic/pydantic", "status": "approved"},
+    {"name": "sqlalchemy", "ecosystem": "pypi", "license": "MIT", "repo": "https://github.com/sqlalchemy/sqlalchemy", "status": "approved"},
+    {"name": "alembic", "ecosystem": "pypi", "license": "MIT", "repo": "https://github.com/sqlalchemy/alembic", "status": "approved"},
+    {"name": "psycopg", "ecosystem": "pypi", "license": "LGPL-3.0", "repo": "https://github.com/psycopg/psycopg", "status": "approved"},
+    {"name": "aiohttp", "ecosystem": "pypi", "license": "Apache-2.0", "repo": "https://github.com/aio-libs/aiohttp", "status": "approved"},
+    {"name": "argon2-cffi", "ecosystem": "pypi", "license": "MIT", "repo": "https://github.com/hynek/argon2-cffi", "status": "approved"},
+    {"name": "authlib", "ecosystem": "pypi", "license": "BSD-3-Clause", "repo": "https://github.com/lepture/authlib", "status": "approved"},
+    {"name": "stix2", "ecosystem": "pypi", "license": "BSD-3-Clause", "repo": "https://github.com/oasis-open/cti-python-stix2", "status": "approved"},
+    {"name": "react-aria-components", "ecosystem": "npm", "license": "Apache-2.0", "repo": "https://github.com/adobe/react-spectrum", "status": "approved"}
+  ]
+}
