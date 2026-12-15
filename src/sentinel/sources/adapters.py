@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import gzip
 import hashlib
 import json
+import zlib
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -147,8 +147,22 @@ class EsetMalwareIocAdapter:
 
     source_id = "eset_malware_ioc"
 
-    # Curated stable research indicator file in ESET's official repo
+    # Curated stable research indicator files across ESET's official repo
     DEFAULT_URL = "https://raw.githubusercontent.com/eset/malware-ioc/master/amadey_stealc/samples.sha256"
+    EXTRA_FAMILIES = (
+        "GhostRedirector",
+        "PlushDaemon",
+        "ace_cryptor",
+        "agrius",
+        "amavaldo",
+        "apt_c_60",
+        "aridspy",
+        "asylum_ambuscade",
+        "asyncrat",
+        "attor",
+        "backdoordiplomacy",
+        "badiis",
+    )
 
     def plan(self, etag: str | None = None, last_modified: str | None = None) -> FetchPlan:
         headers: dict[str, str] = {}
@@ -156,11 +170,20 @@ class EsetMalwareIocAdapter:
             headers["If-None-Match"] = etag
         if last_modified:
             headers["If-Modified-Since"] = last_modified
+        extra: list[str] = [
+            "https://raw.githubusercontent.com/eset/malware-ioc/master/amadey_stealc/samples.sha1",
+            "https://raw.githubusercontent.com/eset/malware-ioc/master/amadey_stealc/samples.md5",
+        ]
+        for fam in self.EXTRA_FAMILIES:
+            extra.append(f"https://raw.githubusercontent.com/eset/malware-ioc/master/{fam}/samples.sha256")
+            extra.append(f"https://raw.githubusercontent.com/eset/malware-ioc/master/{fam}/samples.sha1")
+            extra.append(f"https://raw.githubusercontent.com/eset/malware-ioc/master/{fam}/samples.md5")
         return FetchPlan(
             url=self.DEFAULT_URL,
             expected_host="raw.githubusercontent.com",
             headers=headers,
             allow_empty=False,
+            extra_urls=tuple(extra),
         )
 
     def parse(self, payload: bytes, content_type: str = "") -> ParseResult:
@@ -353,14 +376,15 @@ class FirstEpssAdapter:
         )
 
     def parse(self, payload: bytes, content_type: str = "") -> ParseResult:
-        # Support both gzipped full CSV and JSON API fallback
+        # Support both gzipped full CSV (with compression-bomb cap) and JSON API
         if payload[:2] == b"\x1f\x8b":
             try:
-                raw_bytes = gzip.decompress(payload)
+                decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                raw_bytes = decomp.decompress(payload, MAX_DECOMPRESSED_BYTES + 1)
+                if len(raw_bytes) > MAX_DECOMPRESSED_BYTES or decomp.unconsumed_tail:
+                    return ParseResult(records=[], errors=["Decompressed EPSS CSV exceeds max byte limit (compression bomb guard)"])
             except Exception as exc:
                 return ParseResult(records=[], errors=[f"Gzip decompress error: {exc}"])
-            if len(raw_bytes) > MAX_DECOMPRESSED_BYTES:
-                return ParseResult(records=[], errors=["Decompressed EPSS CSV exceeds max byte limit"])
             text = raw_bytes.decode("utf-8", errors="replace")
             records: list[RawRecord] = []
             for line in text.splitlines():

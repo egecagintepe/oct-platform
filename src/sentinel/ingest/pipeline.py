@@ -296,6 +296,20 @@ async def run_source_sync(
         )
 
     parsed = adapter.parse(resp.body, resp.content_type)
+    all_records = list(parsed.records)
+    all_errors = list(parsed.errors)
+
+    for extra_url in plan.extra_urls:
+        try:
+            extra_resp = await fetcher(extra_url, source.allowed_hosts, None)
+            if extra_resp.status_code == 200:
+                extra_parsed = adapter.parse(extra_resp.body, extra_resp.content_type)
+                all_records.extend(extra_parsed.records)
+                all_errors.extend(extra_parsed.errors)
+        except Exception as exc:
+            all_errors.append(f"Extra URL failed ({extra_url}): {exc}")
+
+    parsed = type(parsed)(records=all_records, errors=all_errors, is_valid_empty=parsed.is_valid_empty)
     run.records_parsed = len(parsed.records)
 
     if len(parsed.records) == 0 and not (plan.allow_empty and parsed.is_valid_empty):

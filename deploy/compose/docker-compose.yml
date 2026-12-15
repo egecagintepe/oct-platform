@@ -1,24 +1,17 @@
-name: sentinel
-
 networks:
   sentinel_internal:
-    name: sentinel_internal
     driver: bridge
     internal: true
   sentinel_egress:
-    name: sentinel_egress
     driver: bridge
 
 volumes:
   sentinel_pgdata:
-    name: sentinel_pgdata
   sentinel_snapshots:
-    name: sentinel_snapshots
 
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: sentinel-postgres
     restart: unless-stopped
     networks:
       - sentinel_internal
@@ -40,7 +33,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/proxy/Dockerfile.egress
-    container_name: sentinel-egress-proxy
     restart: unless-stopped
     networks:
       - sentinel_internal
@@ -58,7 +50,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/compose/Dockerfile.backend
-    container_name: sentinel-migrate
     networks:
       - sentinel_internal
     depends_on:
@@ -84,7 +75,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/compose/Dockerfile.backend
-    container_name: sentinel-api
     restart: unless-stopped
     networks:
       - sentinel_internal
@@ -118,7 +108,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/compose/Dockerfile.backend
-    container_name: sentinel-worker
     restart: unless-stopped
     networks:
       - sentinel_internal
@@ -156,7 +145,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/compose/Dockerfile.backend
-    container_name: sentinel-scheduler
     restart: unless-stopped
     networks:
       - sentinel_internal
@@ -186,7 +174,6 @@ services:
     build:
       context: ../..
       dockerfile: deploy/compose/Dockerfile.web
-    container_name: sentinel-web
     restart: unless-stopped
     networks:
       - sentinel_internal

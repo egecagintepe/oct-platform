@@ -13,7 +13,7 @@ from sentinel.services.lookup import lookup_observable
 from sentinel.sources.adapters import CertPlAdapter, FeodoTrackerAdapter, SpamhausDropAdapter
 from sentinel.store.bootstrap import seed_database
 from sentinel.store.db import get_session_factory
-from sentinel.store.models import EvidenceCurrent, EvidenceEvent, Observable, Source, SourceCheckpoint
+from sentinel.store.models import Allowlist, EvidenceCurrent, EvidenceEvent, Observable, Source, SourceCheckpoint
 
 
 @pytest.mark.integration
@@ -22,6 +22,10 @@ async def test_pg_ingestion_dedup_quarantine_and_lookup() -> None:
     factory = get_session_factory()
     with factory() as session:
         seed_database(session)
+        # Ensure no stale allowlist from previous test runs affects this test
+        for al in session.scalars(select(Allowlist).where(Allowlist.observable_key == "cidr:1.10.16.0/20")).all():
+            session.delete(al)
+        session.commit()
         cp = session.get(SourceCheckpoint, "cert_pl_domains")
         base_seq = (cp.monotonic_seq if cp else 0) + 10
 

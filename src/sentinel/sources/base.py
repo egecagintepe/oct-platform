@@ -17,6 +17,7 @@ class FetchPlan:
     headers: dict[str, str] = field(default_factory=dict)
     allow_empty: bool = False
     is_delta: bool = False
+    extra_urls: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

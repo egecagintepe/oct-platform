@@ -16,6 +16,9 @@ depends_on = None
 
 
 def upgrade() -> None:
+    bind = op.get_bind()
+    if sa.inspect(bind).has_table("detection_rules"):
+        return
     op.create_table(
         "detection_rules",
         sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),

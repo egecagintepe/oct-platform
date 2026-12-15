@@ -275,6 +275,22 @@ INITIAL_SOURCES = [
         "license_url": "https://abuse.ch/terms-of-use/",
         "enabled": False,
     },
+    {
+        "id": "openphish_community",
+        "name": "OpenPhish Community Feed",
+        "description": "Disabled: strictly non-commercial license prohibits SOC/corporate use.",
+        "license_status": "disabled",
+        "export_policy": "none",
+        "lineage_group": "openphish",
+        "allowed_hosts": ["openphish.com"],
+        "sync_interval_minutes": 0,
+        "is_context_only": False,
+        "is_historical_only": False,
+        "raw_retention_allowed": False,
+        "attribution_text": "OpenPhish",
+        "license_url": "https://openphish.com/terms.html",
+        "enabled": False,
+    },
 ]
 
 INITIAL_AUTOMATION_TEMPLATES = [

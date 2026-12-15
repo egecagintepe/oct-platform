@@ -123,25 +123,43 @@ def export_detection_rule(rule_id: int, db: Session = Depends(get_db), _user: Us
 
 @router.get("/maintenance/status")
 def get_maintenance_status(_user: User = Depends(require_role("viewer"))) -> dict[str, Any]:
-    """Return installed software version, update policy, SBOM & security status."""
-    sbom_path = Path("evidence/phase06/sbom.cdx.json")
-    sbom_count = 0
-    sbom_ts = None
-    if sbom_path.exists():
+    """Return real persisted maintenance, audit, SBOM, and release/rollback status."""
+    state_path = Path("evidence/aegis03/maintenance_state.json")
+    if state_path.exists():
         try:
-            sbom_data = json.loads(sbom_path.read_text(encoding="utf-8"))
-            sbom_count = len(sbom_data.get("components", []))
-            sbom_ts = sbom_data.get("metadata", {}).get("timestamp")
+            data = json.loads(state_path.read_text(encoding="utf-8"))
+            return {
+                "installed_version": data.get("installed_version", __version__),
+                "available_update": data.get("available_update"),
+                "update_channel": data.get("update_channel", "Renovate PR + CI + Staging + Manual Promotion"),
+                "renovate_min_release_age_days": data.get("renovate_min_release_age_days", 7),
+                "sbom_components": data.get("sbom_components", 0),
+                "sbom_generated_at": data.get("last_check_at"),
+                "security_status": f"pip-audit: {data.get('pip_audit_vulns', 'unknown')} vulns | npm-audit: {data.get('npm_audit_vulns', 'unknown')} vulns",
+                "signing_status": (
+                    "Ed25519 local test verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL"
+                    if data.get("signing_verified")
+                    else "Not verified"
+                ),
+                "last_successful_release": data.get("last_successful_release"),
+                "last_failed_update": data.get("last_failed_update"),
+                "rollback_history": data.get("rollback_history", []),
+                "feed_vs_software_separated": True,
+            }
         except Exception:
             pass
+
     return {
         "installed_version": __version__,
         "available_update": None,
-        "update_channel": "Renovate PR + CI + Staging + Manual Promotion (no runtime auto-update)",
+        "update_channel": "Renovate PR + CI + Staging + Manual Promotion",
         "renovate_min_release_age_days": 7,
-        "sbom_components": sbom_count,
-        "sbom_generated_at": sbom_ts,
-        "security_status": "pip-audit: 0 known CVEs (local verification)",
-        "signing_status": "Local test Ed25519 verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL",
+        "sbom_components": 0,
+        "sbom_generated_at": None,
+        "security_status": "not_run (execute scripts/maintenance_pipeline.py)",
+        "signing_status": "not_run",
+        "last_successful_release": None,
+        "last_failed_update": None,
+        "rollback_history": [],
         "feed_vs_software_separated": True,
     }
