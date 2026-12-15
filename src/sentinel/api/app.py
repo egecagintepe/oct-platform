@@ -10,6 +10,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from sentinel.api.routes_automation import router as automation_router
+from sentinel.api.routes_intel import router as intel_router
+from sentinel.api.routes_velocity import router as velocity_router
 from sentinel.api.schemas import (
     BulkLookupRequest,
     ExtractPreviewRequest,
@@ -361,5 +364,9 @@ def create_app() -> FastAPI:
                 for l in logs
             ]
         }
+
+    app.include_router(velocity_router)
+    app.include_router(automation_router)
+    app.include_router(intel_router)
 
     return app

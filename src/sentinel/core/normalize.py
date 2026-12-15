@@ -377,6 +377,8 @@ def extract_observables(text: str, max_items: int = 2000) -> ExtractionResult:
         if len(valid) >= max_items:
             break
         token = match.group(0).strip(".,;:!?\"'[]()")
+        if "=" in token and "://" not in token.split("=", 1)[0]:
+            token = token.split("=", 1)[1].strip(".,;:!?\"'[]()")
         if not token or len(token) < 3:
             continue
         # Only attempt tokens that look remotely like an IOC
