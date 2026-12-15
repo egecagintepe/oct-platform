@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { Distribution, Ridge } from "../components/Studio";
@@ -51,7 +52,7 @@ export function CommandCenterView({
   return (
     <div className="stack">
       <div className="between">
-        <h2>Command Center</h2>
+        <h2>{copy("Command Center")}</h2>
         <Button
           onClick={() => {
             void coverage.refetch();
@@ -59,29 +60,35 @@ export function CommandCenterView({
           }}
           disabled={coverage.isFetching || sources.isFetching}
         >
-          Refresh
+          {copy("Refresh")}
         </Button>
       </div>
       <section className="hero">
         <Ridge />
         <small>
-          <Database size={15} /> Intelligence coverage
+          <Database size={15} /> {copy("Intelligence coverage")}
         </small>
         {data ? (
           <div className="metrics">
             {[
-              ["Live active IOCs", data.live_active_iocs],
-              ["Historical research", data.historical_research_iocs],
-              ["Context only", data.context_only_records],
+              [copy("Live active IOCs"), data.live_active_iocs],
+              [copy("Historical research"), data.historical_research_iocs],
+              [copy("Context only"), data.context_only_records],
             ].map(([label, n]) => (
               <div key={label}>
-                <strong>{n.toLocaleString()}</strong>
+                <strong>
+                  {n.toLocaleString(document.documentElement.lang)}
+                </strong>
                 {label}
               </div>
             ))}
           </div>
         ) : (
-          <p>{coverage.isLoading ? "Loading…" : "Breakdown unavailable"}</p>
+          <p>
+            {coverage.isLoading
+              ? copy("Loading…")
+              : copy("Breakdown unavailable")}
+          </p>
         )}
       </section>
       {coverage.data && (
@@ -89,7 +96,7 @@ export function CommandCenterView({
           <Distribution counts={counts} />
           <section className="card stack">
             <h3>
-              <ShieldAlert size={18} /> Coverage gaps ·{" "}
+              <ShieldAlert size={18} /> {copy("Coverage gaps ·")}{" "}
               {Object.keys(gaps).length}
             </h3>
             {Object.entries(gaps).map(([name, desc]) => (
@@ -98,19 +105,21 @@ export function CommandCenterView({
                 <p>{desc}</p>
               </div>
             ))}
-            {!Object.keys(gaps).length && <p>No gaps reported</p>}
+            {!Object.keys(gaps).length && <p>{copy("No gaps reported")}</p>}
           </section>
         </div>
       )}
       <section className="card">
-        <h3>Active approved sources · {enabledSources.length}</h3>
+        <h3>
+          {copy("Active approved sources ·")} {enabledSources.length}
+        </h3>
         <DataTable>
           <thead>
             <tr>
-              <th>Source</th>
-              <th>License</th>
-              <th>Health</th>
-              <th>Last Sync (Local)</th>
+              <th>{copy("Source")}</th>
+              <th>{copy("License")}</th>
+              <th>{copy("Health")}</th>
+              <th>{copy("Last Sync (Local)")}</th>
             </tr>
           </thead>
           <tbody>
@@ -119,7 +128,7 @@ export function CommandCenterView({
                 <td>
                   <strong>{s.name}</strong>
                   {s.is_context_only && (
-                    <span className="muted">[context-only]</span>
+                    <span className="muted">{copy("[context-only]")}</span>
                   )}
                 </td>
                 <td>
@@ -130,8 +139,10 @@ export function CommandCenterView({
                 </td>
                 <td className="mono">
                   {s.last_successful_fetch_at
-                    ? new Date(s.last_successful_fetch_at).toLocaleString()
-                    : "Never"}
+                    ? new Date(s.last_successful_fetch_at).toLocaleString(
+                        document.documentElement.lang,
+                      )
+                    : copy("Never")}
                 </td>
               </tr>
             ))}
@@ -139,12 +150,12 @@ export function CommandCenterView({
         </DataTable>
       </section>
       <div className="row">
-        <span>Try a local lookup</span>{" "}
+        <span>{copy("Try a local lookup")}</span>{" "}
         <Button onClick={() => onQuickLookup("1.10.16.42")}>
-          Lookup 1.10.16.42
+          {copy("Lookup 1.10.16.42")}
         </Button>
         <Button onClick={() => onQuickLookup("nonexistent-check.example")}>
-          Lookup No-Hit
+          {copy("Lookup No-Hit")}
         </Button>
       </div>
     </div>

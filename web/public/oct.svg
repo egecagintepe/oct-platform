@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="CanvasText">
+<style>:root{color-scheme:light dark}</style>
+<path id="blade" d="M-7 -18H6L-5 -7H-11Z"/>
+<use href="#blade" transform="rotate(45)"/>
+<use href="#blade" transform="rotate(90)"/>
+<use href="#blade" transform="rotate(135)"/>
+<use href="#blade" transform="rotate(180)"/>
+<use href="#blade" transform="rotate(225)"/>
+<use href="#blade" transform="rotate(270)"/>
+<use href="#blade" transform="rotate(315)"/>
+</svg>

@@ -16,7 +16,7 @@ sample = dict(
     confidence_band="low",
     evidence_count=0,
 )
-case = dict(id=1, title="Mailbox review", ticket_ref="SOC-104", status="open")
+case = dict(id=1, title="Posta kutusu incelemesi", ticket_ref="SOC-104", status="open")
 sample_value = "fixture"
 fixtures = {
     "logs/analyze": dict(
@@ -31,8 +31,8 @@ fixtures = {
             live_active_iocs=86293, historical_research_iocs=48402, context_only_records=1578
         ),
         coverage_gaps={
-            "Domain intelligence": "One source is awaiting license review.",
-            "Historical coverage": "Archive import pending for two feeds.",
+            "Alan adı istihbaratı": "Bir kaynak lisans incelemesi bekliyor.",
+            "Geçmiş veriler": "İki kaynağın arşivi henüz içe aktarılmadı.",
         },
     ),
     "sources": dict(
@@ -45,7 +45,7 @@ fixtures = {
                 health_status="healthy" if i != 1 else "degraded",
                 last_successful_fetch_at=stamp,
                 export_policy="attributed",
-                description="Sample intelligence source",
+                description="Örnek istihbarat kaynağı",
             )
             for i, name in enumerate(["CERT Polska", "URLhaus", "Spamhaus DROP", "CISA KEV"])
         ]
@@ -59,7 +59,7 @@ fixtures = {
     ),
     "investigations": dict(investigations=[case]),
     "investigations/1": dict(investigation=case, items=[], notes=[]),
-    "watchlists": dict(watchlists=[dict(id=1, name="Priority domains")], hits=[]),
+    "watchlists": dict(watchlists=[dict(id=1, name="Öncelikli alan adları")], hits=[]),
     "maintenance/status": dict(
         installed_version="1.0",
         security_status="Reviewed",
@@ -75,7 +75,7 @@ fixtures = {
         rules=[
             dict(
                 id=1,
-                name="Escalate watchlist hits",
+                name="Liste eşleşmelerini bildir",
                 trigger_type="watchlist",
                 rule_key="review",
                 version=1,
@@ -86,7 +86,7 @@ fixtures = {
         rules=[
             dict(
                 id=1,
-                name="Endpoint review",
+                name="Uç nokta incelemesi",
                 rule_format="sigma",
                 license_name="Internal",
                 validation_ok=True,
@@ -149,7 +149,7 @@ with sync_playwright() as pw:
         fixtures.pop("auth/me", None)
         p = b.new_page(
             viewport=dict(width=1440, height=1000),
-            locale="en-US",
+            locale="tr-TR",
             timezone_id="Europe/Istanbul",
             reduced_motion="reduce",
         )
@@ -160,6 +160,12 @@ with sync_playwright() as pw:
         p.wait_for_selector(".login")
         if theme == "obsidian-dark":
             p.click(".icon")
+        p.click(".login .row .btn")
+        p.wait_for_selector("html[lang=en]")
+        p.click(".login .row .btn")
+        p.wait_for_selector("html[lang=tr]")
+        assert p.title().startswith("OCT")
+        assert p.inner_text(".brand")=="OCT"
         capture("login")
         p.fill("[name=username]", "analyst")
         p.fill("[name=password]", "fixture")
@@ -175,17 +181,28 @@ with sync_playwright() as pw:
                 capture(name)
                 if name == "command":
                     p.click("main .btn")
+                    p.locator(".bar").nth(1).click()
+                    assert p.locator(".bar").nth(1).get_attribute("aria-pressed") == "true"
                 if name == "lookup":
+                    if mobile:
+                        p.wait_for_selector("main .badge")
+                        p.click("main [aria-label=Temizle]")
+                    p.wait_for_selector(".lens")
+                    p.fill("main input", "example")
+                    p.click("main [aria-label=Temizle]")
+                    assert p.input_value("main input") == ""
                     p.fill("main input", "example.org")
                     p.press("main input", "Enter")
                     p.wait_for_selector("main .badge")
                     capture("result")
                 if name == "explorer":
+                    p.locator(".spacing button").last.click()
+                    assert p.locator("main table").get_attribute("data-compact") == "true"
                     p.select_option("select", "domain")
                     p.fill("main input", "example")
                 if name == "investigations":
-                    p.click("button:has-text('Open')")
-                    p.click("text=Close")
+                    p.click("button:has-text('Aç')")
+                    p.click("text=Kapat")
                 if name == "paste":
                     p.fill("textarea", "example.org")
                     p.click("main .btn-primary")
@@ -193,9 +210,9 @@ with sync_playwright() as pw:
                 if name == "watchlists":
                     p.fill("form input", "Example")
                     p.click("form button")
-                    p.click("text=Add IOC")
-                    p.fill("input[placeholder^=Observable]", "example.org")
-                    p.get_by_role("button", name="Add", exact=True).click()
+                    p.click("text=Gösterge ekle")
+                    p.fill("input[placeholder^=İzlenecek]", "example.org")
+                    p.get_by_role("button", name="Ekle", exact=True).click()
                 if name == "logs":
                     p.set_input_files(
                         "input[type=file]",
@@ -205,16 +222,16 @@ with sync_playwright() as pw:
                 if name == "vulns":
                     p.fill("main input", "CVE")
                 if name == "feeds":
-                    for label in ["Runs", "Sync", "Disable", "Close"]:
+                    for label in ["Geçmiş", "Eşitle", "Devre dışı bırak", "Kapat"]:
                         p.locator("main button", has_text=label).first.click()
                 if name == "detection":
                     p.select_option("main select", "yara")
                     p.select_option("main select", "sigma")
                     p.fill("main input", "Example")
                     p.click("form button")
-                    p.click("button:has-text('Approve')")
+                    p.click("button:has-text('Onayla')")
                 if name == "automation":
-                    p.click("text=Dry-Run")
+                    p.click("text=Deneme çalıştır")
                 if name == "integrations":
                     for button in p.locator(".format").all():
                         button.click()
@@ -222,18 +239,21 @@ with sync_playwright() as pw:
                     p.click("main .btn-primary")
                     p.wait_for_selector(".notice")
                 if name == "gallery":
-                    p.click("text=Open dialog")
+                    p.click("text=Pencere aç")
                     p.keyboard.press("Escape")
-                    p.click("text=Show toast")
-            p.click("header [aria-label='Toggle theme']")
-            p.click("header [aria-label='Toggle theme']")
+                    p.click("text=Bildirim göster")
+            p.click("header [aria-label='Temayı değiştir']")
+            p.click("header [aria-label='Temayı değiştir']")
             if mobile:
                 p.click(".mobile")
             p.locator(("dialog" if mobile else "aside") + " .nav-btn").first.click()
-            p.click("[aria-label=Settings]")
+            p.click("[aria-label=Ayarlar]")
             capture("settings")
             p.click("dialog .btn")
+            p.wait_for_selector("html[lang=en]")
+            assert p.inner_text("main h2") == "Command Center"
             p.click("dialog .btn")
+            p.wait_for_selector("html[lang=tr]")
             p.keyboard.press("Escape")
             p.keyboard.press("Control+k")
             p.wait_for_selector("dialog input")
@@ -254,8 +274,14 @@ with sync_playwright() as pw:
             print(theme, mobile, "passed")
         p.emulate_media(reduced_motion="no-preference")
         p.click(".mobile")
-        p.click("dialog .nav-btn")
-        p.wait_for_timeout(400)
+        p.locator("dialog .nav-btn").nth(1).click()
+        p.wait_for_timeout(600)
+        p.click("main [aria-label=Temizle]")
+        p.wait_for_timeout(600)
+        before = p.locator(".iris").evaluate("el=>getComputedStyle(el).transform")
+        p.fill("main input", "example.org")
+        p.wait_for_timeout(600)
+        assert before != p.locator(".iris").evaluate("el=>getComputedStyle(el).transform")
         assert p.locator("main").evaluate("el=>getComputedStyle(el).opacity==='1'")
         p.click(".mobile")
         p.click("dialog .btn")

@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { DataTable } from "../components/DataTable";
 import { ChangeEvent, useState } from "react";
 import { apiFetch } from "../api/client";
@@ -37,7 +38,7 @@ export function LogAnalyzerView() {
       });
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Analysis failed");
+      setError(err instanceof Error ? err.message : copy("Analysis failed"));
     } finally {
       setBusy(false);
     }
@@ -46,25 +47,26 @@ export function LogAnalyzerView() {
   return (
     <div className="stack">
       <div>
-        <h2>Local Log Analyzer</h2>
+        <h2>{copy("Local Log Analyzer")}</h2>
         <p>
-          Scan a local file for matching indicators. Credentials are masked and
-          no data leaves the workspace.
+          {copy(
+            "Scan a local file for matching indicators. Credentials are masked and no data leaves the workspace.",
+          )}
         </p>
       </div>
 
       <div className="card stack">
         <label className="file">
-          <strong>Choose a log for local analysis</strong>
+          <strong>{copy("Choose a log for local analysis")}</strong>
           <span>LOG · TXT · CSV · JSONL</span>
           <input
             type="file"
             accept=".log,.txt,.csv,.jsonl"
             onChange={onFileChange}
-            aria-label="Select local log file"
+            aria-label={copy("Select local log file")}
           />
         </label>
-        {busy && <span>Scanning locally...</span>}
+        {busy && <span>{copy("Scanning locally...")}</span>}
         {error && <span className="danger">{error}</span>}
       </div>
 
@@ -72,27 +74,34 @@ export function LogAnalyzerView() {
         <>
           <div className="card row">
             <span>
-              <strong>Bytes:</strong> {result.bytes_scanned.toLocaleString()}
+              <strong>{copy("Bytes:")}</strong>{" "}
+              {result.bytes_scanned.toLocaleString(
+                document.documentElement.lang,
+              )}
             </span>
             <span>
-              <strong>Lines:</strong> {result.lines_scanned.toLocaleString()}
+              <strong>{copy("Lines:")}</strong>{" "}
+              {result.lines_scanned.toLocaleString(
+                document.documentElement.lang,
+              )}
             </span>
             <span>
-              <strong>Matches:</strong> {result.match_count}
+              <strong>{copy("Matches:")}</strong> {result.match_count}
             </span>
             <span>
-              <strong>External Egress:</strong> {result.egress_bytes} bytes
+              <strong>{copy("External Egress:")}</strong> {result.egress_bytes}{" "}
+              {copy("bytes")}
             </span>
           </div>
           <div className="card">
             <DataTable>
               <thead>
                 <tr>
-                  <th>Line</th>
-                  <th>Observable</th>
-                  <th>Match</th>
-                  <th>State</th>
-                  <th>Masked Context</th>
+                  <th>{copy("Line")}</th>
+                  <th>{copy("Observable")}</th>
+                  <th>{copy("Match")}</th>
+                  <th>{copy("State")}</th>
+                  <th>{copy("Masked Context")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,7 +109,7 @@ export function LogAnalyzerView() {
                   <tr key={idx}>
                     <td className="mono">{m.line_number}</td>
                     <td className="mono">{m.defanged_value}</td>
-                    <td className="mono">{m.match_kind}</td>
+                    <td className="mono">{copy(m.match_kind)}</td>
                     <td>
                       <StatusBadge state={m.state} />
                     </td>

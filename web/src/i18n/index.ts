@@ -1,10 +1,11 @@
+import { tr } from "./tr";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 const resources = {
   en: {
     translation: {
-      app_name: "Sentinel",
+      app_name: "OCT",
       app_subtitle: "Threat Intelligence & SOC Workspace",
       nav_command_center: "Command Center",
       nav_lookup: "Deep Lookup",
@@ -19,7 +20,7 @@ const resources = {
       nav_integrations: "Integration Hub",
       nav_intel_graph: "Threat Graph & KEV",
       search_placeholder: "Lookup IP, CIDR, domain, URL, hash, CVE... (Ctrl+K)",
-      login_title: "Sign in to Sentinel",
+      login_title: "Sign in to OCT",
       login_subtitle: "Isolated Threat Intelligence & SOC Platform",
       username: "Username",
       password: "Password",
@@ -38,23 +39,23 @@ const resources = {
   },
   tr: {
     translation: {
-      app_name: "Sentinel",
+      app_name: "OCT",
       app_subtitle: "Tehdit İstihbaratı & SOC Çalışma Alanı",
       nav_command_center: "Komuta Merkezi",
       nav_lookup: "Derin Sorgu",
       nav_explorer: "İstihbarat Gezgini",
-      nav_smart_paste: "Akıllı Yapıştır & Toplu",
+      nav_smart_paste: "Toplu Sorgu",
       nav_feeds: "Kaynak Merkezi",
-      nav_admin: "Yönetim & Denetim",
+      nav_admin: "Yönetim ve Denetim",
       nav_watchlists: "İzleme Listeleri",
       nav_investigations: "İncelemeler",
-      nav_log_analyzer: "Yerel Log Analizi",
+      nav_log_analyzer: "Günlük Analizi",
       nav_automation: "Otomasyon",
-      nav_integrations: "Entegrasyon Hub",
-      nav_intel_graph: "Tehdit Grafiği & KEV",
+      nav_integrations: "Entegrasyonlar",
+      nav_intel_graph: "Tehdit Grafiği ve KEV",
       search_placeholder: "IP, CIDR, domain, URL, hash, CVE ara... (Ctrl+K)",
-      login_title: "Sentinel'e Giriş Yap",
-      login_subtitle: "İzole Tehdit İstihbaratı & SOC Platformu",
+      login_title: "OCT’ye giriş yap",
+      login_subtitle: "Tehdit istihbaratı ve SOC çalışma alanı",
       username: "Kullanıcı Adı",
       password: "Parola",
       sign_in: "Giriş Yap",
@@ -62,8 +63,8 @@ const resources = {
       theme_light: "Mocha Açık",
       theme_dark: "Obsidian Koyu",
       theme_system: "Sistem",
-      copy_defanged: "Defanged Kopyala",
-      copy_raw: "Ham Kopyala",
+      copy_defanged: "Etkisiz hâlini kopyala",
+      copy_raw: "Ham değeri kopyala",
       no_data: "Bilinmiyor (Kayıt Yok)",
       loading: "Yükleniyor...",
       coverage_gaps: "Kapsam Şeffaflığı",
@@ -74,9 +75,22 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: "en",
+  lng: localStorage.getItem("oct.language") === "en" ? "en" : "tr",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
 });
 
 export default i18n;
+
+function updateDocument() {
+  document.documentElement.lang = i18n.language;
+  document.title = "OCT — " + i18n.t("app_subtitle");
+}
+updateDocument();
+i18n.on("languageChanged", updateDocument);
+export function copy(source: string) {
+  return i18n.language === "tr" &&
+    Object.prototype.hasOwnProperty.call(tr, source)
+    ? tr[source]
+    : source;
+}

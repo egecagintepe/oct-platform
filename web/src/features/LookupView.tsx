@@ -1,3 +1,6 @@
+import { Lens } from "../components/Instruments";
+import { X } from "lucide-react";
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { FormEvent, useEffect, useState } from "react";
@@ -55,7 +58,7 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
       });
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lookup failed");
+      setError(err instanceof Error ? err.message : copy("Lookup failed"));
       setResult(null);
     } finally {
       setBusy(false);
@@ -76,17 +79,19 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
 
   return (
     <div className="stack">
-      <section className={result ? "stack" : "workbench stack"}>
+      <section className={result ? "stack" : "workbench stack optics"}>
         <div>
+          {!result && <Lens />}
           {!result && (
             <small>
-              <Search size={18} /> Local intelligence
+              <Search size={18} /> {copy("Local intelligence")}
             </small>
           )}
-          <h2>Deep Lookup</h2>
+          <h2>{copy("Deep Lookup")}</h2>
           <p>
-            Check an indicator against local evidence. Exact, CIDR and domain
-            suffix matches stay on this system.
+            {copy(
+              "Check an indicator against local evidence. Exact, CIDR and domain suffix matches stay on this system.",
+            )}
           </p>
         </div>
 
@@ -96,17 +101,32 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
             placeholder="1.10.16.42, hxxps://evil[.]example/path, SHA256, CVE-2024-..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="IOC Lookup Query"
+            aria-label={copy("IOC Lookup Query")}
           />
+          {query && (
+            <button
+              type="button"
+              className="icon"
+              aria-label={copy("Clear")}
+              onClick={(e) => {
+                setQuery("");
+                setError(null);
+                setResult(null);
+                e.currentTarget.form?.querySelector("input")?.focus();
+              }}
+            >
+              <X size={16} />
+            </button>
+          )}
           <Button type="submit" primary disabled={busy}>
             <Search size={15} />
-            {busy ? t("loading") : "Lookup"}
+            {busy ? t("loading") : copy("Lookup")}
           </Button>
         </form>
 
         {!result && !busy && !error && (
           <div className="row">
-            <span>Try an example</span>
+            <span>{copy("Try an example")}</span>
             {["1.10.16.42", "nonexistent-check.example"].map((sample) => (
               <Button
                 key={sample}
@@ -126,20 +146,23 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
       )}
 
       {result && (
-        <div className="stack">
+        <div className="stack reveal">
           <div className="card between">
             <div>
               <div className="muted">
-                {result.obs_type} · match: {result.match_kind}
+                {copy(result.obs_type)} {copy("· match:")}{" "}
+                {copy(result.match_kind)}
               </div>
               <div className="mono value">{result.defanged_value}</div>
               <div className="row">
                 <StatusBadge state={result.assessment.state} />
                 <span className="badge">
-                  Confidence: {result.assessment.confidence_band}
+                  {copy("Confidence:")}{" "}
+                  {copy(result.assessment.confidence_band)}
                 </span>
                 <span className="badge">
-                  Lineages: {result.assessment.independent_lineage_count}
+                  {copy("Lineages:")}{" "}
+                  {result.assessment.independent_lineage_count}
                 </span>
               </div>
             </div>
@@ -162,21 +185,26 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
           </div>
 
           <div className="card">
-            <h3>Evidence Claims ({result.evidence.length})</h3>
+            <h3>
+              {copy("Evidence Claims (")}
+              {result.evidence.length})
+            </h3>
             {result.evidence.length === 0 ? (
               <p className="muted">
-                {t("no_data")} — No source has reported this observable. Unknown
-                does not mean clean.
+                {t("no_data")}{" "}
+                {copy(
+                  "— No source has reported this observable. Unknown does not mean clean.",
+                )}
               </p>
             ) : (
               <DataTable>
                 <thead>
                   <tr>
-                    <th>Source</th>
-                    <th>Threat Label</th>
-                    <th>Severity</th>
-                    <th>Last Seen</th>
-                    <th>Attribution</th>
+                    <th>{copy("Source")}</th>
+                    <th>{copy("Threat Label")}</th>
+                    <th>{copy("Severity")}</th>
+                    <th>{copy("Last Seen")}</th>
+                    <th>{copy("Attribution")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,7 +222,9 @@ export function LookupView({ initialQuery }: { initialQuery?: string }) {
                       </td>
                       <td className="mono">{ev.source_severity}</td>
                       <td className="mono">
-                        {new Date(ev.last_seen_in_feed).toLocaleString()}
+                        {new Date(ev.last_seen_in_feed).toLocaleString(
+                          document.documentElement.lang,
+                        )}
                       </td>
                       <td>{ev.attribution_text}</td>
                     </tr>

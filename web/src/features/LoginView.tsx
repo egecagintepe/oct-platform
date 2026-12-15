@@ -1,9 +1,10 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { Ridge } from "../components/Studio";
 import { useState, FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch, AuthMeResponse, setCsrfToken } from "../api/client";
-import { SentinelLogo } from "../components/SentinelLogo";
+import { OctLogo } from "../components/OctLogo";
 
 interface LoginViewProps {
   themeToggle: React.ReactNode;
@@ -31,7 +32,7 @@ export function LoginView({ onSuccess, themeToggle }: LoginViewProps) {
       if (me.csrf_token) setCsrfToken(me.csrf_token);
       onSuccess(me);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : copy("Login failed"));
     } finally {
       setBusy(false);
     }
@@ -42,13 +43,13 @@ export function LoginView({ onSuccess, themeToggle }: LoginViewProps) {
       <div className="hero">
         <Ridge />
         <div className="brand">
-          <SentinelLogo />
-          Sentinel
+          <OctLogo />
+          OCT
         </div>
       </div>
       <div className="stack">
         <div className="between">
-          <small>SOC Workspace</small>
+          <small>{copy("SOC Workspace")}</small>
           {themeToggle}
         </div>
         <div>

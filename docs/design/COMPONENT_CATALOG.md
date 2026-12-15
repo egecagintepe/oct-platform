@@ -4,7 +4,7 @@ Live examples run in Gallery in [Studio.tsx](../../web/src/components/Studio.tsx
 
 | Primitive | Contract | Example |
 | --- | --- | --- |
-| SentinelLogo | size in pixels, inherits currentColor | Login and rail |
+| OctLogo | size in pixels, inherits currentColor | Login and rail |
 | Ridge | Decorative memoized SVG inside .hero, hidden from assistive technology | Command Center |
 | Button | Native button props and primary boolean. Give non-submit actions inside forms type="button" | Lookup |
 | .icon | Native button with accessible name and Lucide glyph | Theme switch |
@@ -21,3 +21,12 @@ Live examples run in Gallery in [Studio.tsx](../../web/src/components/Studio.tsx
 | .finder and palette | Ctrl/Cmd+K, Tab through destinations, Enter submits an indicator, Escape closes | App |
 
 Avoid interpolating user-controlled status into CSS. Extend the explicit mapping in StatusBadge. Keep raw and defanged copy actions distinct and label both. Use the existing API client and keep token previews out of screenshots.
+
+## Interactive instruments
+
+[Instruments.tsx](../../web/src/components/Instruments.tsx) contains the live gallery examples below.
+
+- ShareDial takes a counts record. Hover or focus a row to preview its share of the sum of listed counts. Click or activate with Enter to retain the selection. Print the absolute counts alongside the native meters. The percentage is not a share of unique indicators. With a zero denominator show a dash.
+- Lens is an aria-hidden line engraving. Pair it with a text field inside .optics. It responds to focus and content only. Never use it to imply a match.
+- Spacing takes compact and onChange. Pass the same boolean to DataTable. The selection applies to the current view and makes no preference writes.
+- OctLogo uses an eight-part aperture. Match the silhouette in web/public/oct.svg when adjusting it.

@@ -1,9 +1,11 @@
+import { Lens, Spacing, ShareDial } from "./Instruments";
+import { copy } from "../i18n";
 import { Button } from "./Button";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { X, Search } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { DataTable } from "./DataTable";
-import { SentinelLogo } from "./SentinelLogo";
+import { OctLogo } from "./OctLogo";
 
 export const Ridge = memo(function Ridge() {
   return (
@@ -54,7 +56,7 @@ export function Modal({
       <div className="stack card">
         <div className="between">
           <h3>{title}</h3>
-          <button className="icon" aria-label="Close" onClick={close}>
+          <button className="icon" aria-label={copy("Close")} onClick={close}>
             <X size={18} />
           </button>
         </div>
@@ -65,29 +67,10 @@ export function Modal({
 }
 
 export function Distribution({ counts }: { counts: Record<string, number> }) {
-  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   return (
-    <section className="card stack">
-      <h3>Observable distribution</h3>
-      {rows.length ? (
-        rows.map(([name, value]) => (
-          <div key={name} className="bar">
-            <span>
-              {name}
-              {name === "cve" ? " (context)" : ""}
-            </span>
-            <meter
-              aria-label={name}
-              min={0}
-              max={rows[0][1] || 1}
-              value={value}
-            />
-            <b>{value.toLocaleString()}</b>
-          </div>
-        ))
-      ) : (
-        <p>No observables yet. Sync approved feeds in Feed Center.</p>
-      )}
+    <section className="card stack chart">
+      <h3>{copy("Observable distribution")}</h3>
+      <ShareDial counts={counts} />
     </section>
   );
 }
@@ -107,6 +90,7 @@ export function Toast({
 }
 
 export function Gallery() {
+  const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState(false);
   useEffect(() => {
@@ -117,33 +101,36 @@ export function Gallery() {
   }, [toast]);
   return (
     <div className="stack">
-      <h2>Design System Gallery</h2>
+      <h2>{copy("Design System Gallery")}</h2>
       <section className="hero">
         <Ridge />
-        <SentinelLogo />
-        <h2>Sentinel</h2>
-        <p>Threat intelligence</p>
+        <OctLogo />
+        <h2>OCT</h2>
+        <p>{copy("Threat intelligence")}</p>
       </section>
       <section className="card stack">
-        <h3>Controls</h3>
+        <div className="between">
+          <h3>{copy("Controls")}</h3>
+          <Spacing compact={compact} onChange={setCompact} />
+        </div>
         <div className="row">
           <input
-            aria-label="Example indicator"
+            aria-label={copy("Example indicator")}
             className="input mono"
             placeholder="example.org"
           />
-          <select className="select" aria-label="Type">
-            <option>Domain</option>
+          <select className="select" aria-label={copy("Type")}>
+            <option>{copy("Domain")}</option>
             <option>IPv4</option>
           </select>
           <Button primary onClick={() => setOpen(true)}>
-            Open dialog
+            {copy("Open dialog")}
           </Button>
-          <Button onClick={() => setToast(true)}>Show toast</Button>
-          <Button disabled>Disabled</Button>
+          <Button onClick={() => setToast(true)}>{copy("Show toast")}</Button>
+          <Button disabled>{copy("Disabled")}</Button>
           <button
             className="icon"
-            aria-label="Palette"
+            aria-label={copy("Palette")}
             onClick={() =>
               document.querySelector<HTMLButtonElement>(".finder")?.click()
             }
@@ -152,13 +139,13 @@ export function Gallery() {
           </button>
         </div>
         <label className="file">
-          File input
+          {copy("File input")}
           <input type="file" />
         </label>
         <textarea
-          aria-label="Notes"
+          aria-label={copy("Notes")}
           className="textarea"
-          placeholder="Analysis notes"
+          placeholder={copy("Analysis notes")}
         />
         <div className="row">
           {["healthy", "degraded", "malicious", "context", "unknown"].map(
@@ -168,14 +155,22 @@ export function Gallery() {
           )}
         </div>
       </section>
+      <div className="row optics">
+        <Lens />
+        <input
+          className="input"
+          aria-label={copy("Example indicator")}
+          placeholder="example.org"
+        />
+      </div>
       <div className="split">
         <Distribution counts={{ domain: 305, ipv4: 128, cve: 38 }} />
         <div className="card stack">
-          <DataTable>
+          <DataTable compact={compact}>
             <thead>
               <tr>
-                <th>Indicator</th>
-                <th>State</th>
+                <th>{copy("Indicator")}</th>
+                <th>{copy("State")}</th>
               </tr>
             </thead>
             <tbody>
@@ -187,17 +182,17 @@ export function Gallery() {
               </tr>
             </tbody>
           </DataTable>
-          <p>Waiting for evidence</p>
-          <div className="notice">Loading…</div>
-          <div className="danger">Unable to load records</div>
+          <p>{copy("Waiting for evidence")}</p>
+          <div className="notice">{copy("Loading…")}</div>
+          <div className="danger">{copy("Unable to load records")}</div>
         </div>
       </div>
       {open && (
-        <Modal title="Review" close={() => setOpen(false)}>
-          Example dialog
+        <Modal title={copy("Review")} close={() => setOpen(false)}>
+          {copy("Example dialog")}
         </Modal>
       )}
-      {toast && <Toast>Preview ready</Toast>}
+      {toast && <Toast>{copy("Preview ready")}</Toast>}
     </div>
   );
 }

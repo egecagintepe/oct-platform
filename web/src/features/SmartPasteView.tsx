@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { useState } from "react";
@@ -70,42 +71,57 @@ export function SmartPasteView() {
   function buildTicketSummary(): string {
     if (!bulk) return "";
     const hits = bulk.results.filter((r) => r.valid && r.match_kind !== "none");
-    const lines = [
-      `## Sentinel Local Triage Summary`,
-      `- Extracted: ${preview?.valid.length || 0} valid, ${preview?.duplicate_count || 0} duplicates, ${preview?.invalid.length || 0} invalid`,
-      `- Local Hits: ${hits.length}`,
-      "",
-      ...hits.map(
-        (h) =>
-          `- \`${h.defanged_value}\` (${h.obs_type}, ${h.match_kind}) -> **${h.assessment?.state}** (confidence: ${h.assessment?.confidence_band}, evidence: ${h.evidence_count})`,
-      ),
-    ];
+    const lines =
+      document.documentElement.lang === "tr"
+        ? [
+            "## OCT yerel inceleme özeti",
+            `- Ayıklanan göstergeler: ${preview?.valid.length || 0} geçerli, ${preview?.duplicate_count || 0} tekrar, ${preview?.invalid.length || 0} geçersiz`,
+            `- Yerel eşleşmeler: ${hits.length}`,
+            "",
+            ...hits.map(
+              (h) =>
+                `- \`${h.defanged_value}\` (${copy(h.obs_type || "-")}, ${copy(h.match_kind || "-")}) → **${copy(h.assessment?.state || "unknown")}** (güven: ${copy(h.assessment?.confidence_band || "unknown")}, kanıt: ${h.evidence_count})`,
+            ),
+          ]
+        : [
+            `## OCT Local Triage Summary`,
+            `- Extracted: ${preview?.valid.length || 0} valid, ${preview?.duplicate_count || 0} duplicates, ${preview?.invalid.length || 0} invalid`,
+            `- Local Hits: ${hits.length}`,
+            "",
+            ...hits.map(
+              (h) =>
+                `- \`${h.defanged_value}\` (${h.obs_type}, ${h.match_kind}) -> **${h.assessment?.state}** (confidence: ${h.assessment?.confidence_band}, evidence: ${h.evidence_count})`,
+            ),
+          ];
     return lines.join("\n");
   }
 
   return (
     <div className="stack">
       <div>
-        <h2>Smart Paste & Bulk Lookup</h2>
+        <h2>{copy("Smart Paste & Bulk Lookup")}</h2>
         <p>
-          Paste mixed ticket/email/log text. Sentinel extracts, deduplicates,
-          and checks locally (egress=0).
+          {copy(
+            "Paste mixed ticket/email/log text. OCT extracts, deduplicates, and checks locally (egress=0).",
+          )}
         </p>
       </div>
 
       <div className="card stack">
         <textarea
-          aria-label="Mixed indicators"
+          aria-label={copy("Mixed indicators")}
           className="textarea mono"
           rows={6}
-          placeholder="Paste IPs, domains, URLs, hashes, CVEs (defanged or raw)..."
+          placeholder={copy(
+            "Paste IPs, domains, URLs, hashes, CVEs (defanged or raw)...",
+          )}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <div className="row">
           <Button primary onClick={handleExtractAndLookup} disabled={busy}>
             <Play size={15} />{" "}
-            {busy ? "Processing..." : "Extract & Local Lookup"}
+            {busy ? copy("Processing...") : copy("Extract & Local Lookup")}
           </Button>
           {bulk && (
             <Button
@@ -113,7 +129,7 @@ export function SmartPasteView() {
                 navigator.clipboard.writeText(buildTicketSummary())
               }
             >
-              <Copy size={15} /> Copy Ticket Summary (Markdown)
+              <Copy size={15} /> {copy("Copy Ticket Summary (Markdown)")}
             </Button>
           )}
         </div>
@@ -121,19 +137,20 @@ export function SmartPasteView() {
 
       {failed && (
         <p className="danger" role="alert">
-          Bulk lookup failed. Check your input and try again.
+          {copy("Bulk lookup failed. Check your input and try again.")}
         </p>
       )}
       {preview && (
         <div className="card row">
           <span>
-            <strong>Valid:</strong> {preview.valid.length}
+            <strong>{copy("Valid:")}</strong> {preview.valid.length}
           </span>
           <span>
-            <strong>Duplicates Skipped:</strong> {preview.duplicate_count}
+            <strong>{copy("Duplicates Skipped:")}</strong>{" "}
+            {preview.duplicate_count}
           </span>
           <span>
-            <strong>Invalid:</strong> {preview.invalid.length}
+            <strong>{copy("Invalid:")}</strong> {preview.invalid.length}
           </span>
         </div>
       )}
@@ -143,19 +160,19 @@ export function SmartPasteView() {
           <DataTable>
             <thead>
               <tr>
-                <th>Observable (Defanged)</th>
-                <th>Type</th>
-                <th>Match Kind</th>
-                <th>State</th>
-                <th>Evidence</th>
+                <th>{copy("Observable (Defanged)")}</th>
+                <th>{copy("Type")}</th>
+                <th>{copy("Match Kind")}</th>
+                <th>{copy("State")}</th>
+                <th>{copy("Evidence")}</th>
               </tr>
             </thead>
             <tbody>
               {bulk.results.map((r, idx) => (
                 <tr key={idx}>
                   <td className="mono">{r.defanged_value || r.raw}</td>
-                  <td className="mono">{r.obs_type || "-"}</td>
-                  <td className="mono">{r.match_kind || "-"}</td>
+                  <td className="mono">{copy(r.obs_type || "-")}</td>
+                  <td className="mono">{copy(r.match_kind || "-")}</td>
                   <td>
                     <StatusBadge state={r.assessment?.state || "no_data"} />
                   </td>

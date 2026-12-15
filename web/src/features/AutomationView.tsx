@@ -1,3 +1,4 @@
+import { copy } from "../i18n";
 import { Button } from "../components/Button";
 import { DataTable } from "../components/DataTable";
 import { useState } from "react";
@@ -58,7 +59,9 @@ export function AutomationView({ userRole }: { userRole: string }) {
         },
       ),
     onSuccess: (d) => {
-      setSimOutput(`Dry-run: ${d.status} -> ${JSON.stringify(d.step_results)}`);
+      setSimOutput(
+        `${copy("Dry-run")}: ${d.status} -> ${JSON.stringify(d.step_results)}`,
+      );
       qc.invalidateQueries({ queryKey: ["automation-rules"] });
     },
   });
@@ -83,10 +86,11 @@ export function AutomationView({ userRole }: { userRole: string }) {
   return (
     <div className="stack">
       <div>
-        <h2>Automation Center (10 SOC Templates)</h2>
+        <h2>{copy("Automation Center (10 SOC Templates)")}</h2>
         <p>
-          Declarative rules. Disabled until dry-run simulated. Export proposals
-          require Lead/Admin approval.
+          {copy(
+            "Declarative rules. Disabled until dry-run simulated. Export proposals require Lead/Admin approval.",
+          )}
         </p>
       </div>
 
@@ -96,11 +100,11 @@ export function AutomationView({ userRole }: { userRole: string }) {
         <DataTable>
           <thead>
             <tr>
-              <th>Template</th>
-              <th>Trigger</th>
-              <th>Simulated</th>
-              <th>State</th>
-              <th>Actions</th>
+              <th>{copy("Template")}</th>
+              <th>{copy("Trigger")}</th>
+              <th>{copy("Simulated")}</th>
+              <th>{copy("State")}</th>
+              <th>{copy("Actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -122,7 +126,9 @@ export function AutomationView({ userRole }: { userRole: string }) {
                   <StatusBadge state={r.enabled ? "healthy" : "disabled"} />
                 </td>
                 <td>
-                  <Button onClick={() => simMut.mutate(r.id)}>Dry-Run</Button>
+                  <Button onClick={() => simMut.mutate(r.id)}>
+                    {copy("Dry-Run")}
+                  </Button>
                   {(userRole === "lead" || userRole === "admin") &&
                     r.simulated_ok && (
                       <Button
@@ -130,7 +136,7 @@ export function AutomationView({ userRole }: { userRole: string }) {
                           toggleMut.mutate({ id: r.id, enabled: !r.enabled })
                         }
                       >
-                        {r.enabled ? "Disable" : "Enable"}
+                        {r.enabled ? copy("Disable") : copy("Enable")}
                       </Button>
                     )}
                 </td>
@@ -141,14 +147,14 @@ export function AutomationView({ userRole }: { userRole: string }) {
       </div>
 
       <div className="card">
-        <h3>Pending & Recent Approvals</h3>
+        <h3>{copy("Pending & Recent Approvals")}</h3>
         <DataTable>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Action</th>
-              <th>Payload Hash</th>
-              <th>Status</th>
+              <th>{copy("ID")}</th>
+              <th>{copy("Action")}</th>
+              <th>{copy("Payload Hash")}</th>
+              <th>{copy("Status")}</th>
               <th></th>
             </tr>
           </thead>
@@ -171,14 +177,14 @@ export function AutomationView({ userRole }: { userRole: string }) {
                             decideMut.mutate({ id: a.id, decision: "approved" })
                           }
                         >
-                          Approve
+                          {copy("Approve")}
                         </Button>
                         <Button
                           onClick={() =>
                             decideMut.mutate({ id: a.id, decision: "rejected" })
                           }
                         >
-                          Reject
+                          {copy("Reject")}
                         </Button>
                       </div>
                     )}
@@ -188,7 +194,7 @@ export function AutomationView({ userRole }: { userRole: string }) {
             {(approvals.data?.approvals || []).length === 0 && (
               <tr>
                 <td colSpan={5} className="muted">
-                  No approval requests yet.
+                  {copy("No approval requests yet.")}
                 </td>
               </tr>
             )}
