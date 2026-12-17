@@ -22,11 +22,12 @@ def get_engine():
     global _engine
     if _engine is None:
         settings = get_settings()
+        # Keep per-process pool bounded (4 API workers * 20 + worker/scheduler <= 90 < pg max_connections=100)
         _engine = create_engine(
             settings.database_url,
             pool_pre_ping=True,
-            pool_size=20,
-            max_overflow=30,
+            pool_size=10,
+            max_overflow=10,
         )
     return _engine
 
