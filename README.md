@@ -1,22 +1,16 @@
-# OCT — Open Cyber Threat Platform (Community)
+<p align="center">
+  <img src="docs/assets/oct-logo.svg" alt="OCT Logo" width="72" height="72" />
+</p>
 
-**Self-Hosted Threat Intelligence, IOC Enrichment & SOC Automation Platform**
+<h1 align="center">OCT — Open Cyber Threat Platform</h1>
 
-OCT enables security teams to normalize, enrich, correlate, and operationalize indicators of compromise (IPs, CIDRs, domains, URLs, file hashes, CVEs) inside an isolated, evidence-first workspace without leaking internal sightings or logs to external services.
+<p align="center">
+  <strong>Self-Hosted Threat Intelligence, IOC Enrichment &amp; Fail-Closed SOC Automation</strong>
+</p>
 
-> [!NOTE]
-> **License Status:** The open-source `LICENSE` file is pending formal release authorization and will be added before publishing to the public repository. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSE_NOTICES.md](LICENSE_NOTICES.md) for third-party software and threat feed attributions.
+OCT normalizes, enriches, and correlates indicators of compromise inside an isolated PostgreSQL 17 + FastAPI + React/TypeScript workspace without leaking internal sightings, queries, or logs to external services.
 
----
-
-## Key Capabilities
-
-- **Zero External Data Leakage:** Internal logs, queries, and sightings never leave your environment by default (`egress=0` for log analysis and internal sightings).
-- **Evidence-First Scoring:** No-hit equals `unknown`; historical research records are strictly separated from active threats; source failures never report clean.
-- **License-Aware Ingestion & Export:** Per-source ingestion, storage, and redistribution policies are enforced fail-closed across API, UI, and exports.
-- **Fail-Closed SOC Automation:** 10 declarative automation templates with dry-run simulation, cooldowns, notification deduplication, and payload-hash-bound human approvals. No automatic firewall blocking by default.
-- **Universal Connect & Embeddability:** Quick Connect Wizard, Universal Source Builder (no arbitrary code execution), Python SDK, unified `oct` CLI, headless Docker profile, OpenAPI 3.1 spec, and STIX 2.1 / TAXII 2.1 / SIEM exports.
-- **No MISP Dependency:** Pure Python 3.13 + PostgreSQL 17 + React/TypeScript architecture.
+> **License Status:** An open-source `LICENSE` file is pending formal release authorization and will be added prior to public repository publication. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSE_NOTICES.md](LICENSE_NOTICES.md) for software and threat-feed attributions.
 
 ---
 
@@ -24,7 +18,7 @@ OCT enables security teams to normalize, enrich, correlate, and operationalize i
 
 ```mermaid
 flowchart LR
-    Analyst["SOC Analyst / API Client"] -->|HTTPS / 127.0.0.1:18400| Web["Nginx Reverse Proxy + React UI"]
+    Analyst["SOC Analyst / API Client"] -->|127.0.0.1:18400| Web["Nginx Reverse Proxy + React UI"]
     Web -->|/api/v1| API["FastAPI Backend (oct_internal)"]
     API <-->|SQLAlchemy 2 + GiST/Trigram| PG[("PostgreSQL 17")]
     Scheduler["Scheduler"] -->|FOR UPDATE SKIP LOCKED| PG
@@ -33,74 +27,122 @@ flowchart LR
     Proxy -->|TLS Verified / No Redirects| Feeds["Approved Threat Feeds"]
 ```
 
-- **`oct_internal` (`internal: true`):** Hosts `postgres`, `api`, `worker`, `scheduler`, and `migrate` with zero direct internet route.
-- **`oct_egress`:** Bridges `egress-proxy` (strict HTTPS 443 domain allowlist + DNS-rebinding protection) and `web` (unprivileged Nginx reverse proxy).
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/learning/CALL_MAP.md](docs/learning/CALL_MAP.md) for module boundaries and execution traces.
+- **`oct_internal` (`internal: true`):** Hosts `postgres`, `api`, `worker`, `scheduler`, and `migrate` with zero direct internet access.
+- **`oct_egress`:** Bridges `egress-proxy` (strict HTTPS 443 allowlist + DNS-rebinding protection) and `web` (unprivileged Nginx reverse proxy).
 
 ---
 
-## Screenshots
+## Screenshots (Mocha Light & Obsidian Dark)
 
 | Command Center (Mocha Light) | Deep IOC Lookup (Obsidian Dark) |
 | :---: | :---: |
 | ![Command Center](docs/screenshots/command-center-light.png) | ![Deep Lookup](docs/screenshots/lookup-dark.png) |
 
-| Integration Hub & Quick Connect | Threat Feed Center |
+| Integration Hub (Mocha Light) | Threat Feed Center (Obsidian Dark) |
 | :---: | :---: |
 | ![Integration Hub](docs/screenshots/integration-hub-light.png) | ![Feed Center](docs/screenshots/feed-center-dark.png) |
 
 ---
 
-## Quick Start (Docker Compose)
+## Quick Start
 
-### Prerequisites
-- Docker & Docker Compose v2
-- `make` (optional, standard `docker compose` commands work directly)
-
-### 1. Configure Environment
+### Option A: Docker Compose (Recommended)
 ```bash
 cp .env.example .env
-# Edit .env and set strong values for:
-#   SENTINEL_DB_PASSWORD
-#   SENTINEL_SESSION_SECRET
-#   SENTINEL_BOOTSTRAP_TOKEN
+# Set strong values for SENTINEL_DB_PASSWORD, SENTINEL_SESSION_SECRET, SENTINEL_BOOTSTRAP_TOKEN
+docker compose -p oct_prod -f deploy/compose/docker-compose.yml --env-file .env up -d --build
+curl -fsS http://127.0.0.1:18400/api/v1/healthz
+curl -fsS http://127.0.0.1:18400/api/v1/readyz
 ```
+The `migrate` service runs `alembic upgrade head` and `python -m sentinel.store.bootstrap`, creating the initial `admin` user with `SENTINEL_BOOTSTRAP_TOKEN` as its initial password (default `admin/admin` is rejected with `401`).
 
-### 2. Start the Stack
-```bash
-docker compose -f deploy/compose/docker-compose.yml --env-file .env up -d --build
+### Option B: Native Windows (Development / Evaluation Only)
+```powershell
+uv sync --frozen --no-dev
+cd web; npm ci; npm run build; cd ..
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m sentinel.store.bootstrap
+.\.venv\Scripts\uvicorn.exe sentinel.api.app:create_app --factory --host 127.0.0.1 --port 18401
 ```
-The web UI and API are served locally at `http://127.0.0.1:18400`.
-
-### 3. Headless Profile (API + Worker Only)
-```bash
-docker compose -p oct_headless -f integration-kit/headless/docker-compose.headless.yml --env-file .env up -d --build
-```
-
-See [QUICKSTART.md](QUICKSTART.md) for Windows/WSL2 details, initial admin bootstrap, and feed sync instructions.
+> **Security Note:** Native Windows execution does not enforce Docker `internal: true` network isolation or Squid `egress-proxy` controls. Use Docker Compose for production or pilot deployments.
 
 ---
 
-## SDK, CLI & Integrations
+## Supported IOC Types & Source Policy
 
-- **CLI:** `oct normalize | lookup | bulk | export | sync` ([src/sentinel/cli.py](src/sentinel/cli.py))
-- **Python SDK:** [integration-kit/python-sdk/oct_sdk.py](integration-kit/python-sdk/oct_sdk.py) and [sample_client_app.py](integration-kit/python-sdk/sample_client_app.py)
-- **OpenAPI & Postman:** [openapi.json](integration-kit/openapi/openapi.json), [OCT_V1_Collection.json](integration-kit/postman/OCT_V1_Collection.json)
-- **Multi-Language Examples:** cURL, PowerShell, JavaScript (`fetch`), C#, and Custom Adapter in [integration-kit/examples/](integration-kit/examples/)
-- **Guides:** [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md), [QUICK_CONNECT.md](QUICK_CONNECT.md), [SUPPORTED_INTEGRATIONS.md](SUPPORTED_INTEGRATIONS.md), [CONNECTOR_DEVELOPMENT.md](CONNECTOR_DEVELOPMENT.md), [integration-kit/INTEGRATE_IN_5_MINUTES.md](integration-kit/INTEGRATE_IN_5_MINUTES.md), [integration-kit/EMBEDDING_GUIDE.md](integration-kit/EMBEDDING_GUIDE.md)
+- **Observable Types:** `ipv4`, `ipv6`, `cidr` (v4/v6), `asn`, `domain`, `url`, `md5`, `sha1`, `sha256`, plus CVE context (`KEV`/`EPSS`).
+- **Evidence-First Semantics:** No-hit returns `no_data` / `unknown` (never "clean"); historical research records (`eset_malware_ioc`) are separated from active threats; context-only feeds (`tor_exit_nodes`, `cloud_ip_ranges`, `cisa_kev`, `first_epss`, `mitre_attack`) never classify an IOC as malicious.
+- **Fail-Closed Licensing:** Approved feeds (`cert_pl_domains`, `spamhaus_drop`, `spamhaus_drop_v6`, `spamhaus_asn_drop`, `et_compromised_ips` internal-only, `feodo_tracker` CC0, etc.) are enabled; restricted/non-commercial/retired feeds (`threatfox`, `urlhaus`, `malwarebazaar`, `sgb_usom`, `openphish_community`, `sans_dshield`, `sslbl`) remain disabled by default. See [docs/sources/SOURCE_CATALOG.md](docs/sources/SOURCE_CATALOG.md).
 
 ---
 
-## Documentation & Governance
+## API, CLI & Python SDK
 
-- [SECURITY.md](SECURITY.md) — Threat model, network isolation, and vulnerability disclosure
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Development setup, testing, and Conventional Commits
-- [CHANGELOG.md](CHANGELOG.md) — Release history
-- [ROADMAP.md](ROADMAP.md) — Planned milestones
-- [MAINTENANCE.md](MAINTENANCE.md) & [UPGRADE_ROLLBACK.md](UPGRADE_ROLLBACK.md) — Operations and rollback procedures
-- [BACKUP_RESTORE.md](BACKUP_RESTORE.md) — PostgreSQL backup and recovery verification
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Dependency and threat intelligence feed licenses
+- **Scoped Service Tokens:** `POST /api/v1/service-tokens` returns a one-time `token_once` (`snt_...`). Tokens enforce **deny-by-default** scopes (`lookup:read`, `export:read`, `sightings:write`, `sources:sync`).
+- **REST API:**
+  ```bash
+  curl -s -X POST http://127.0.0.1:18400/api/v1/lookup \
+    -H "Authorization: Bearer $OCT_TOKEN" -H "Content-Type: application/json" \
+    -d '{"query":"1.10.16.42"}'
+  ```
+- **CLI (`oct`):**
+  ```bash
+  oct normalize "hxxps://evil[.]example[.]com/payload"
+  oct lookup 1.10.16.42
+  oct bulk 1.10.16.42 8.8.8.8
+  oct export --format cef --limit 100
+  ```
+- **Python SDK:** Lightweight stdlib client in [API_INTEGRATION.md](API_INTEGRATION.md) (`OctClient`).
+
+---
+
+## Measured Performance (Local Docker Compose)
+
+Measured on local Docker Compose (`4` uvicorn API workers, PostgreSQL 17, `156,257` observables, `156,275` evidence rows):
+- **Concurrent HTTP `POST /api/v1/lookup` (`n=50`, `concurrency=10`):** `0` errors, `204.2 rps`, `p50 = 31.43 ms`, `p95 = 69.74 ms`, `p99 = 95.46 ms`, peak `24` active PostgreSQL connections (`max_connections = 100`).
+
+---
+
+## Integration Support Matrix
+
+| Category | Status | Details |
+| :--- | :--- | :--- |
+| **Wazuh, Splunk, Elastic, Suricata, Zeek, n8n, STIX 2.1, TAXII 2.1 (read-only), CSV, JSON, Webhook** | `LOCAL_TESTED` | Export endpoints & HMAC webhook verified locally |
+| **Shuffle, Tines, Generic REST** | `IMPLEMENTED` | Policy-validated REST/webhook templates |
+| **Microsoft Sentinel, QRadar, Graylog, FortiGate, Palo Alto, Defender, CrowdStrike, Cortex XSOAR, TheHive, Jenkins, Teams, SMTP** | `CONFIG_REQUIRED` | Config templates only; require operator credentials & target validation |
+| **Universal Source Builder (`CustomSourceDef`)** | `PARTIAL` | Schema & preview implemented; background scheduler sync not wired yet |
+| **SFTP** | `NOT_SUPPORTED` | Not supported in v1.1 |
+
+---
+
+## Security Model & Automated Maintenance
+
+- **Security:** Argon2id passwords, server-side `HttpOnly` sessions + CSRF (`hmac.compare_digest`), brute-force lockout, SSRF/DNS-rebinding guards, `allow_redirects=False`, CSV formula neutralization, hash-chained `audit_logs`, zero external telemetry, and isolated `InternalSighting` storage. See [SECURITY.md](SECURITY.md).
+- **Maintenance:** Renovate (`renovate.json`), fail-closed `scripts/maintenance_pipeline.py` (`pip-audit`, `npm audit`, CycloneDX SBOM, Ed25519 signing/tamper check, `pytest`), persisted `maintenance_records`, GitHub Actions CI ([ci.yml](.github/workflows/ci.yml)), and security workflows ([security.yml](.github/workflows/security.yml)).
+
+---
+
+## Project Structure
+
+```text
+oct-platform/
+├── .github/                 # CI, security scans, issue & PR templates
+├── deploy/                  # Dockerfiles, docker-compose.yml, Squid & Nginx configs
+├── docs/                    # ADRs, source catalog, design docs, screenshots, logo
+├── migrations/              # Alembic migrations (0001 - 0004)
+├── scripts/                 # Maintenance pipeline, SBOM, signing, recovery tools
+├── src/sentinel/            # FastAPI API, core normalizer/scoring, ingest, jobs, exports, CLI
+├── tests/                   # Unit, property, security, integration, and E2E tests
+└── web/                     # React 19 + TypeScript + Vite UI (Mocha Light / Obsidian Dark)
+```
+
+---
+
+## Governance & Documentation
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) • [SECURITY.md](SECURITY.md) • [CHANGELOG.md](CHANGELOG.md) • [ROADMAP.md](ROADMAP.md) • [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- [DEPLOYMENT.md](DEPLOYMENT.md) • [API_INTEGRATION.md](API_INTEGRATION.md) • [MAINTENANCE.md](MAINTENANCE.md) • [BACKUP_RESTORE.md](BACKUP_RESTORE.md)
 
 ---
 *Author & Maintainer: Ege Çağın Tepe*
