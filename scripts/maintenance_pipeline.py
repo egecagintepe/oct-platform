@@ -82,13 +82,13 @@ def run_maintenance(simulate_failure: bool = False) -> dict[str, object]:
     last_failed = state.get("last_failed_update")
 
     if rc_test == 0 and pip_vulns == 0:
-        last_good = {"version": "0.1.0", "timestamp": now, "status": "promoted_local_staging"}
+        last_good = {"version": "1.1.0", "timestamp": now, "status": "promoted_local_staging"}
     else:
-        last_failed = {"version": "0.1.0-rc-broken" if simulate_failure else "0.1.0", "timestamp": now, "reason": gate_reason}
+        last_failed = {"version": "1.1.0-rc-broken" if simulate_failure else "1.1.0", "timestamp": now, "reason": gate_reason}
         rollback_history.append({"timestamp": now, "action": "blocked_and_retained_previous_good", "reason": gate_reason})
 
     result = {
-        "installed_version": "0.1.0",
+        "installed_version": "1.1.0",
         "last_check_at": now,
         "available_update": None,
         "pip_audit_vulns": pip_vulns,

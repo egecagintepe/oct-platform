@@ -69,24 +69,37 @@ def get_current_user(
 ) -> User:
     now = datetime.now(UTC)
 
-    # 1. Bearer service token (stateless, no CSRF needed)
+    # 1. Bearer service token (stateless, no CSRF needed) - single joined query
     if authorization and authorization.startswith("Bearer "):
         raw_tok = authorization[7:].strip()
         tok_hash = hash_token(raw_tok)
-        svc = db.scalar(select(ServiceToken).where(ServiceToken.token_hash == tok_hash))
-        if svc is None or svc.revoked_at is not None or (svc.expires_at and svc.expires_at <= now):
+        tok_row = db.execute(
+            select(ServiceToken, User)
+            .join(User, User.id == ServiceToken.created_by)
+            .where(ServiceToken.token_hash == tok_hash)
+        ).first()
+        if tok_row is None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked service token")
-        user = db.get(User, svc.created_by)
-        if user is None or not user.is_active:
+        svc, user = tok_row
+        if svc.revoked_at is not None or (svc.expires_at and svc.expires_at <= now):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked service token")
+        if not user.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Inactive token owner")
         return user
 
-    # 2. Cookie server-side session
+    # 2. Cookie server-side session - single joined query
     if not sentinel_session:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
 
-    sess = db.get(UserSession, sentinel_session)
-    if sess is None or sess.expires_at <= now:
+    sess_row = db.execute(
+        select(UserSession, User)
+        .join(User, User.id == UserSession.user_id)
+        .where(UserSession.id == sentinel_session)
+    ).first()
+    if sess_row is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired or invalid")
+    sess, user = sess_row
+    if sess.expires_at <= now:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired or invalid")
 
     # CSRF check on mutating methods
@@ -94,8 +107,7 @@ def get_current_user(
         if not x_csrf_token or not hmac.compare_digest(sess.csrf_token, x_csrf_token):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid CSRF token")
 
-    user = db.get(User, sess.user_id)
-    if user is None or not user.is_active:
+    if not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User inactive")
     return user
 

@@ -1,3 +1,3 @@
 """Operation Sentinel — Autonomous Threat Intelligence & SOC Productivity Platform."""
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"

@@ -522,3 +522,21 @@ class InternalSighting(Base):
     notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class MaintenanceRecord(Base):
+    __tablename__ = "maintenance_records"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    installed_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.1.0")
+    available_update: Mapped[str | None] = mapped_column(String(64))
+    update_channel: Mapped[str] = mapped_column(String(128), nullable=False, default="Renovate PR + CI + Staging + Manual Promotion")
+    renovate_min_release_age_days: Mapped[int] = mapped_column(Integer, nullable=False, default=7)
+    sbom_components: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    pip_audit_vulns: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    npm_audit_vulns: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    signing_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_successful_release: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    last_failed_update: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    rollback_history: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

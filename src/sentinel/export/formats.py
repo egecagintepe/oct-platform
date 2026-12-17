@@ -150,12 +150,30 @@ def render_export(items: list[dict[str, Any]], fmt: str) -> tuple[str, str, str]
             w = csv.writer(buf)
             w.writerow(["indicator", "type", "source", "severity", "label"])
             for it in items:
-                w.writerow([it["value"], it["obs_type"], it["source_id"], it["severity"], it["threat_label"]])
+                w.writerow([
+                    sanitize_csv_cell(it["value"]),
+                    sanitize_csv_cell(it["obs_type"]),
+                    sanitize_csv_cell(it["source_id"]),
+                    it["severity"],
+                    sanitize_csv_cell(it["threat_label"]),
+                ])
             body = buf.getvalue()
             ctype = "text/csv"
         else:
             body = "\n".join(json.dumps({"threat": {"indicator": {"type": it["obs_type"], "ip": it["value"] if it["obs_type"] in ("ipv4", "ipv6") else None, "marking": it["source_id"]}}}) for it in items)
             ctype = "application/x-ndjson"
+    elif fmt == "txt":
+        lines = [it.get("defanged") or it["value"] for it in items]
+        body = "\n".join(lines)
+        ctype = "text/plain"
+    elif fmt == "cef":
+        lines = [
+            f"CEF:0|OCT|ThreatIntel|1.1|100|IOC Match|{max(1, min(10, int(it['severity']) // 10))}|"
+            f"src={it['value']} cs1={it['obs_type']} cs1Label=IOCType cs2={it['source_id']} cs2Label=Source msg={it['threat_label'] or 'ioc'}"
+            for it in items
+        ]
+        body = "\n".join(lines)
+        ctype = "text/plain"
     else:
         raise ValueError(f"Unsupported export format: {fmt}")
 

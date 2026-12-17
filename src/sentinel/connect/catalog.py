@@ -35,6 +35,10 @@ CONNECTOR_CATALOG: tuple[CatalogEntry, ...] = (
     CatalogEntry("teams", "Microsoft Teams", "Notification", ("Workflows",), "HTTPS Adaptive Card Webhook", "CONFIG_REQUIRED", "Teams Workflows Incoming Webhook URL (HTTPS only)"),
     CatalogEntry("smtp", "SMTP Email", "Notification", ("RFC 5321 TLS",), "SMTP STARTTLS", "CONFIG_REQUIRED", "SMTP Host, Port 587, Relay Credentials"),
     CatalogEntry("n8n", "n8n", "SOAR / Workflow", ("1.x",), "HTTPS HMAC-SHA256 Webhook", "LOCAL_TESTED", "n8n Webhook URL + HMAC Shared Secret"),
+    CatalogEntry("cortex_xsoar", "Palo Alto Cortex XSOAR", "SOAR", ("6.x", "8.x"), "HTTPS REST / Indicator Feed Pull", "CONFIG_REQUIRED", "OCT ServiceToken (export:read); XSOAR Generic Feed Integration"),
+    CatalogEntry("shuffle", "Shuffle SOAR", "SOAR", ("1.x",), "HTTPS HMAC-SHA256 Webhook / REST", "IMPLEMENTED", "Shuffle Webhook URL + OCT ServiceToken (lookup:read, export:read)"),
+    CatalogEntry("tines", "Tines", "SOAR", ("Tenant API",), "HTTPS Webhook / REST Action", "IMPLEMENTED", "Tines Webhook URL + OCT ServiceToken (lookup:read, export:read)"),
+    CatalogEntry("thehive", "TheHive", "Case / Incident", ("5.x",), "HTTPS Case/Observable REST API", "CONFIG_REQUIRED", "TheHive API Key + Case/Alert write permissions"),
     CatalogEntry("generic_rest", "Generic REST API", "Generic", ("v1",), "HTTPS JSON/STIX REST", "IMPLEMENTED", "Endpoint URL (HTTPS 443 allowlisted) + Bearer/API-Key"),
     CatalogEntry("stix2", "STIX 2.1", "Standard", ("2.1",), "OASIS STIX 2.1 Bundle", "LOCAL_TESTED", "OCT ServiceToken (export:read)"),
     CatalogEntry("taxii2", "TAXII 2.1", "Standard", ("2.1",), "OASIS TAXII 2.1 Read-Only", "LOCAL_TESTED", "OCT ServiceToken (export:read)"),
@@ -62,4 +66,17 @@ def generate_connector_config(product_key: str, endpoint_url: str, min_confidenc
         return {"discovery": f"{base_pull}/taxii2/", "collection_objects": f"{base_pull}/taxii2/api-root/collections/sentinel-approved-iocs-v1/objects/"}
     if product_key == "stix2":
         return {"bundle_url": f"{base_pull}/exports/stix2", "min_confidence": min_confidence}
+    if product_key in ("cortex_xsoar", "shuffle", "tines"):
+        return {
+            "feed_pull_url": f"{base_pull}/exports/json",
+            "lookup_url": f"{base_pull}/lookup",
+            "header": "Authorization: Bearer <SERVICE_TOKEN>",
+            "min_confidence": min_confidence,
+        }
+    if product_key == "thehive":
+        return {
+            "endpoint_url": endpoint_url or "https://<thehive-host>/api/v1/alert",
+            "oct_pull_url": f"{base_pull}/exports/stix2",
+            "tls_verify": True,
+        }
     return {"endpoint_url": endpoint_url or f"{base_pull}/exports/json", "min_confidence": min_confidence, "tls_verify": True}

@@ -1,23 +1,25 @@
-# Source Catalog & License Matrix
+# Threat Intelligence Source Catalog (`V1.1`)
 
-**Last Reviewed:** 2026-12-15
+All sources are governed by fail-closed licensing, egress allowlisting, TLS verification, DNS-rebinding guards, `ETag`/`Last-Modified` conditional requests, exponential backoff + jitter retries, and last-known-good preservation.
 
-Every source has independent `license_status` and `health_status`. Sources without verified commercial/internal approval remain `disabled` or `review_required` and are tested via fixtures only.
-
-| Source ID | Name | IOC / Context Types | Plan | License / Terms | Initial Status | Allowed Hosts | Sync Interval | Export Policy |
-|---|---|---|---|---|---|---|---|---|
-| `cert_pl_domains` | CERT Polska Warning List | Domain (phishing) | P0 | Commercial use permitted on official page; attribution | `approved` | `hole.cert.pl` | 15m (min 5m) | `internal_and_attributed_export` |
-| `spamhaus_drop` | Spamhaus DROP / DROPv6 / ASN-DROP | CIDR, ASN | P0 | Fair-use & copyright attribution required | `approved` | `www.spamhaus.org` | 12h (min 1h) | `internal_and_attributed_export` |
-| `eset_malware_ioc` | ESET malware-ioc | Hash (SHA1/SHA256/MD5), Domain, IP (historical research) | P0 | BSD-2-Clause (per-file attribution; data only) | `approved` | `raw.githubusercontent.com`, `api.github.com` | 24h | `internal_and_attributed_export` |
-| `feodo_tracker` | abuse.ch Feodo Tracker | C2 IP | P0-opt | CC0 (currently empty dataset per official FAQ) | `approved` | `feodotracker.abuse.ch` | 6h | `internal_and_export` |
-| `sslbl` | abuse.ch SSLBL | Cert / JA3 | RETIRED | Retiring: no new entries Dec 3, 2026; shutdown Feb 2, 2027 | `retired` | - | - | `none` |
-| `sgb_usom` | SGB / USOM Zararli Baglantilar | IP, Domain, URL | P0-cand | Pending usage/storage/export confirmation (TXT ended Jun 2026) | `review_required` | `www.usom.gov.tr` | - | `none` |
-| `threatfox` | abuse.ch ThreatFox | IP, Domain, URL, Hash | P1-cand | Requires Auth-Key & commercial terms approval | `auth_required` | `threatfox-api.abuse.ch` | - | `none` |
-| `urlhaus` | abuse.ch URLhaus | URL, Domain, IP | P1-cand | Requires Auth-Key & commercial terms approval | `auth_required` | `urlhaus-api.abuse.ch` | - | `none` |
-| `malwarebazaar` | abuse.ch MalwareBazaar | Hash metadata only | P1-cand | Requires Auth-Key & commercial terms approval | `auth_required` | `mb-api.abuse.ch` | - | `none` |
-| `cisa_kev` | CISA KEV Catalog | CVE (context) | P1 | Public domain (US Gov) | `approved` | `www.cisa.gov` | 12h | `internal_and_export` |
-| `first_epss` | FIRST EPSS | CVE probability (context) | P1 | Free for public/internal use with attribution | `approved` | `api.first.org` | 24h | `internal_and_export` |
-| `mitre_attack` | MITRE ATT&CK STIX 2.1 | Actor, Technique, Malware (context) | P1 | Apache-2.0 | `approved` | `raw.githubusercontent.com` | 7d | `internal_and_export` |
-| `cloud_ip_ranges` | Public Cloud IP Ranges (AWS/Cloudflare) | CIDR (context-only) | P0 | Public JSON; context only (not benign/malicious) | `approved` | `ip-ranges.amazonaws.com` | 24h | `internal_only` |
-| `nextron_sigbase` | Nextron signature-base | Hash/IOC | P1-cand | DRL 1.1 review required | `review_required` | `raw.githubusercontent.com` | - | `none` |
-| `elastic_labs` | Elastic Security Labs | Research IOC | P1-cand | ELv2 review required | `review_required` | `raw.githubusercontent.com` | - | `none` |
+| Source ID | Maintainer | Official URL | License & Commercial Eligibility | Update Frequency | Auth / Rate Limits | IOC Types | Classification | Default |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `cert_pl_domains` | CERT Polska | `https://hole.cert.pl/domains/domains.txt` | Commercial use permitted per official page (`https://cert.pl/en/warning-list/`) | ~5–15 min | None; ETag/Last-Modified | Domain | **Active** | Enabled |
+| `spamhaus_drop` | The Spamhaus Project | `https://www.spamhaus.org/drop/drop_v4.json` | Fair-use with attribution (`https://www.spamhaus.org/blocklists/drop-fair-use-policy/`) | ~12 h | None; respectful polling | IPv4 CIDR | **Active** | Enabled |
+| `spamhaus_drop_v6` | The Spamhaus Project | `https://www.spamhaus.org/drop/drop_v6.json` | Fair-use with attribution | ~12 h | None; respectful polling | IPv6 CIDR | **Active** | Enabled |
+| `spamhaus_asn_drop` | The Spamhaus Project | `https://www.spamhaus.org/drop/asndrop.json` | Fair-use with attribution | ~12 h | None; respectful polling | ASN | **Active** | Enabled |
+| `et_compromised_ips` | Proofpoint Emerging Threats | `https://rules.emergingthreats.net/blockrules/compromised-ips.txt` | BSD / Internal enterprise defense (`internal_only`, no resale) | ~6 h | None | IPv4 | **Active** | Enabled |
+| `feodo_tracker` | abuse.ch | `https://feodotracker.abuse.ch/downloads/ipblocklist.json` | CC0 1.0 (`https://feodotracker.abuse.ch/faq/` — currently empty upstream) | ~6 h | None | IPv4 | **Active** | Enabled |
+| `eset_malware_ioc` | ESET Research | `https://github.com/eset/malware-ioc` | BSD-2-Clause | Ad-hoc research | GitHub raw/API limits | SHA256, SHA1, MD5, Domain, IPv4 | **Historical Research** | Enabled |
+| `tor_exit_nodes` | The Tor Project | `https://check.torproject.org/torbulkexitlist` | Public list (`internal_only`) | ~1–6 h | None | IPv4 | **Context-Only** | Enabled |
+| `cloud_ip_ranges` | Amazon Web Services | `https://ip-ranges.amazonaws.com/ip-ranges.json` | Public reference (`internal_only`) | Daily | None | IPv4/IPv6 CIDR | **Context-Only** | Enabled |
+| `cisa_kev` | CISA (US Gov) | `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json` | US Gov Public Domain | Daily / as updated | None | CVE | **Context-Only** | Enabled |
+| `first_epss` | FIRST.org | `https://epss.empiricalsecurity.com/epss_scores-current.csv.gz` | Public/internal use with attribution | Daily | None | CVE + EPSS score | **Context-Only** | Enabled |
+| `mitre_attack` | MITRE | `https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json` | Apache-2.0 | Periodic releases | GitHub raw | Techniques / Groups | **Context-Only** | Enabled |
+| `threatfox` | abuse.ch | `https://threatfox-api.abuse.ch/api/v1/` | Auth-Key + commercial terms approval required | Near real-time | `Auth-Key` header | IP, Domain, URL, Hash | **Restricted** | **Disabled** |
+| `urlhaus` | abuse.ch | `https://urlhaus-api.abuse.ch/v1/` | Auth-Key + commercial terms approval required | Near real-time | `Auth-Key` header | URL, Hash | **Restricted** | **Disabled** |
+| `malwarebazaar` | abuse.ch | `https://mb-api.abuse.ch/api/v1/` | Auth-Key + commercial terms approval required | Near real-time | `Auth-Key` header | MD5, SHA1, SHA256 | **Restricted** | **Disabled** |
+| `sgb_usom` | TR CERT (USOM) | `https://www.usom.gov.tr/url-list.txt` | Pending explicit API & storage/redistribution confirmation | Hourly | Review required | Domain, URL, IP | **Restricted** | **Disabled** |
+| `openphish_community` | OpenPhish | `https://openphish.com/feed.txt` | Non-commercial only (`openphish.com/terms.html`) | N/A | Commercial license required | URL | **Restricted** | **Disabled** |
+| `sans_dshield` | SANS ISC | `https://feeds.dshield.org/` | CC BY-NC-SA (prohibits commercial product bundling) | N/A | Custom User-Agent + 429 | IPv4 | **Restricted** | **Disabled** |
+| `sslbl` | abuse.ch | `https://abuse.ch/blog/sslbl-is-being-retired/` | Retired upstream (shutdown Feb 2, 2027) | Retired | N/A | JA3 / Cert / IP | **Retired** | **Disabled** |

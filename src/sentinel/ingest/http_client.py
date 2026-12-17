@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
+import random
 import socket
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -64,8 +66,9 @@ async def fetch_feed_bytes(
     url: str,
     allowed_hosts: list[str],
     headers: dict[str, str] | None = None,
+    max_retries: int = 3,
 ) -> FetchResponse:
-    """Perform a bounded, hardened HTTP GET through configured egress proxy."""
+    """Perform a bounded, hardened HTTP GET with exponential backoff + jitter and 429 handling."""
     settings = get_settings()
     host, port = validate_egress_target(url, allowed_hosts)
 
@@ -75,42 +78,62 @@ async def fetch_feed_bytes(
         assert_public_dns_resolution(host, port)
 
     timeout = aiohttp.ClientTimeout(total=settings.fetch_timeout_seconds)
-    req_headers = {"User-Agent": "Sentinel-ThreatIntel/0.1 (isolated-soc)"}
+    req_headers = {"User-Agent": "OCT-ThreatIntel/1.1 (isolated-soc)"}
     if headers:
         req_headers.update(headers)
 
-    async with aiohttp.ClientSession(timeout=timeout) as client:
-        async with client.get(
-            url,
-            headers=req_headers,
-            allow_redirects=False,
-            proxy=proxy,
-            ssl=True,
-        ) as resp:
-            if resp.status in (301, 302, 303, 307, 308):
-                raise EgressPolicyError(f"Redirects are disabled for feed fetches (status {resp.status})")
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        try:
+            async with aiohttp.ClientSession(timeout=timeout) as client:
+                async with client.get(
+                    url,
+                    headers=req_headers,
+                    allow_redirects=False,
+                    proxy=proxy,
+                    ssl=True,
+                ) as resp:
+                    if resp.status in (301, 302, 303, 307, 308):
+                        raise EgressPolicyError(f"Redirects are disabled for feed fetches (status {resp.status})")
 
-            if resp.status == 304:
-                return FetchResponse(
-                    status_code=304,
-                    body=b"",
-                    etag=resp.headers.get("ETag"),
-                    last_modified=resp.headers.get("Last-Modified"),
-                    content_type=resp.headers.get("Content-Type", ""),
-                )
+                    if resp.status == 304:
+                        return FetchResponse(
+                            status_code=304,
+                            body=b"",
+                            etag=resp.headers.get("ETag"),
+                            last_modified=resp.headers.get("Last-Modified"),
+                            content_type=resp.headers.get("Content-Type", ""),
+                        )
 
-            chunks: list[bytes] = []
-            total = 0
-            async for chunk in resp.content.iter_chunked(65536):
-                total += len(chunk)
-                if total > settings.max_feed_bytes:
-                    raise EgressPolicyError(f"Feed exceeded max_feed_bytes ({settings.max_feed_bytes})")
-                chunks.append(chunk)
+                    if resp.status in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
+                        retry_after = resp.headers.get("Retry-After")
+                        delay = float(retry_after) if retry_after and retry_after.isdigit() else (0.5 * (2**attempt))
+                        jitter = random.uniform(0.05, 0.35)
+                        await asyncio.sleep(min(delay, 10.0) + jitter)
+                        continue
 
-            return FetchResponse(
-                status_code=resp.status,
-                body=b"".join(chunks),
-                etag=resp.headers.get("ETag"),
-                last_modified=resp.headers.get("Last-Modified"),
-                content_type=resp.headers.get("Content-Type", ""),
-            )
+                    chunks: list[bytes] = []
+                    total = 0
+                    async for chunk in resp.content.iter_chunked(65536):
+                        total += len(chunk)
+                        if total > settings.max_feed_bytes:
+                            raise EgressPolicyError(f"Feed exceeded max_feed_bytes ({settings.max_feed_bytes})")
+                        chunks.append(chunk)
+
+                    return FetchResponse(
+                        status_code=resp.status,
+                        body=b"".join(chunks),
+                        etag=resp.headers.get("ETag"),
+                        last_modified=resp.headers.get("Last-Modified"),
+                        content_type=resp.headers.get("Content-Type", ""),
+                    )
+        except EgressPolicyError:
+            raise
+        except (aiohttp.ClientError, TimeoutError) as exc:
+            last_exc = exc
+            if attempt >= max_retries - 1:
+                raise
+            await asyncio.sleep(min(0.5 * (2**attempt), 5.0) + random.uniform(0.05, 0.25))
+
+    assert last_exc is not None
+    raise last_exc

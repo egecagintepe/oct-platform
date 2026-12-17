@@ -17,7 +17,7 @@ from sentinel import __version__
 from sentinel.audit.logger import append_audit_log
 from sentinel.auth.session import require_role
 from sentinel.store.db import get_db
-from sentinel.store.models import DetectionRule, User
+from sentinel.store.models import DetectionRule, MaintenanceRecord, User
 
 router = APIRouter(prefix="/api/v1", tags=["detection-maintenance"])
 
@@ -122,8 +122,29 @@ def export_detection_rule(rule_id: int, db: Session = Depends(get_db), _user: Us
 
 
 @router.get("/maintenance/status")
-def get_maintenance_status(_user: User = Depends(require_role("viewer"))) -> dict[str, Any]:
-    """Return real persisted maintenance, audit, SBOM, and release/rollback status."""
+def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(require_role("viewer"))) -> dict[str, Any]:
+    """Return real persisted maintenance, audit, SBOM, and release/rollback status (DB first, file fallback)."""
+    rec = db.scalar(select(MaintenanceRecord).order_by(MaintenanceRecord.id.desc()))
+    if rec is not None:
+        return {
+            "installed_version": rec.installed_version,
+            "available_update": rec.available_update,
+            "update_channel": rec.update_channel,
+            "renovate_min_release_age_days": rec.renovate_min_release_age_days,
+            "sbom_components": rec.sbom_components,
+            "sbom_generated_at": rec.recorded_at.isoformat(),
+            "security_status": f"pip-audit: {rec.pip_audit_vulns} vulns | npm-audit: {rec.npm_audit_vulns} vulns",
+            "signing_status": (
+                "Ed25519 local test verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL"
+                if rec.signing_verified
+                else "Not verified"
+            ),
+            "last_successful_release": rec.last_successful_release,
+            "last_failed_update": rec.last_failed_update,
+            "rollback_history": rec.rollback_history,
+            "feed_vs_software_separated": True,
+        }
+
     state_path = Path("evidence/aegis03/maintenance_state.json")
     if state_path.exists():
         try:
