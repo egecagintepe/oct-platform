@@ -101,3 +101,6 @@ See [QUICKSTART.md](QUICKSTART.md) for Windows/WSL2 details, initial admin boots
 - [MAINTENANCE.md](MAINTENANCE.md) & [UPGRADE_ROLLBACK.md](UPGRADE_ROLLBACK.md) — Operations and rollback procedures
 - [BACKUP_RESTORE.md](BACKUP_RESTORE.md) — PostgreSQL backup and recovery verification
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Dependency and threat intelligence feed licenses
+
+---
+*Author & Maintainer: Ege Çağın Tepe*
