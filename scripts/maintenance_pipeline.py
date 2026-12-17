@@ -51,10 +51,17 @@ def run_maintenance(simulate_failure: bool = False) -> dict[str, object]:
         npm_vulns = -1 if rc_npm != 0 else 0
 
     # 3. SBOM generation
-    _run([sys.executable, "scripts/generate_sbom.py"])
+    rc_sbom, _ = _run([sys.executable, "scripts/generate_sbom.py"])
     sbom_path = Path("evidence/phase06/sbom.cdx.json")
-    sbom_data = json.loads(sbom_path.read_text(encoding="utf-8")) if sbom_path.exists() else {}
-    sbom_count = len(sbom_data.get("components", []))
+    sbom_count = 0
+    sbom_sha = ""
+    if rc_sbom == 0 and sbom_path.exists():
+        try:
+            sbom_data = json.loads(sbom_path.read_text(encoding="utf-8"))
+            sbom_count = len(sbom_data.get("components", []))
+            sbom_sha = hashlib.sha256(sbom_path.read_bytes()).hexdigest()
+        except Exception:
+            sbom_count = 0
 
     # 4. Automated test gate (or simulated broken release)
     if simulate_failure:
@@ -67,7 +74,7 @@ def run_maintenance(simulate_failure: bool = False) -> dict[str, object]:
     # 5. Sign & verify (ephemeral Ed25519)
     priv = Ed25519PrivateKey.generate()
     pub = priv.public_key()
-    manifest = {"version": "0.1.0", "sbom_sha256": hashlib.sha256(sbom_path.read_bytes()).hexdigest()}
+    manifest = {"version": "1.1.0", "sbom_sha256": sbom_sha}
     payload = json.dumps(manifest, sort_keys=True).encode("utf-8")
     sig = priv.sign(payload)
     pub.verify(sig, payload)
@@ -81,20 +88,63 @@ def run_maintenance(simulate_failure: bool = False) -> dict[str, object]:
     last_good = state.get("last_successful_release")
     last_failed = state.get("last_failed_update")
 
-    if rc_test == 0 and pip_vulns == 0:
+    # Fail-closed gate: every security, SBOM, test, and signature check must succeed
+    gate_passed = (
+        rc_test == 0
+        and rc_pip == 0
+        and pip_vulns == 0
+        and rc_npm == 0
+        and npm_vulns == 0
+        and rc_sbom == 0
+        and sbom_count > 0
+        and tampered_rejected is True
+    )
+    if not gate_passed and not simulate_failure and rc_test == 0:
+        gate_reason = (
+            f"Fail-closed gate blocked: rc_pip={rc_pip} pip_vulns={pip_vulns} "
+            f"rc_npm={rc_npm} npm_vulns={npm_vulns} rc_sbom={rc_sbom} sbom={sbom_count}"
+        )
+
+    if gate_passed:
         last_good = {"version": "1.1.0", "timestamp": now, "status": "promoted_local_staging"}
     else:
         last_failed = {"version": "1.1.0-rc-broken" if simulate_failure else "1.1.0", "timestamp": now, "reason": gate_reason}
         rollback_history.append({"timestamp": now, "action": "blocked_and_retained_previous_good", "reason": gate_reason})
 
+    db_persisted = False
+    try:
+        from sentinel.store.db import get_session_factory
+        from sentinel.store.models import MaintenanceRecord
+
+        with get_session_factory()() as session:
+            session.add(
+                MaintenanceRecord(
+                    installed_version="1.1.0",
+                    available_update=None,
+                    pip_audit_vulns=pip_vulns,
+                    npm_audit_vulns=npm_vulns,
+                    sbom_components=sbom_count,
+                    signing_verified=tampered_rejected,
+                    last_successful_release=last_good if isinstance(last_good, dict) else None,
+                    last_failed_update=last_failed if isinstance(last_failed, dict) else None,
+                    rollback_history=rollback_history[-10:],
+                )
+            )
+            session.commit()
+            db_persisted = True
+    except Exception:
+        db_persisted = False
+
     result = {
         "installed_version": "1.1.0",
         "last_check_at": now,
         "available_update": None,
+        "gate_passed": gate_passed,
         "pip_audit_vulns": pip_vulns,
         "npm_audit_vulns": npm_vulns,
         "sbom_components": sbom_count,
         "signing_verified": tampered_rejected,
+        "db_persisted": db_persisted,
         "last_successful_release": last_good,
         "last_failed_update": last_failed,
         "rollback_history": rollback_history[-10:],

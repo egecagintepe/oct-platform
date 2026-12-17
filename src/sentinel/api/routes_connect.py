@@ -77,7 +77,8 @@ def get_edition_info(_user: User = Depends(require_role("viewer"))) -> dict[str,
         "edition_label": "OCT Enterprise" if is_enterprise else "OCT Community",
         "feature_flags": {
             "quick_connect_wizard": True,
-            "universal_source_builder": True,
+            "universal_source_builder": "PARTIAL",
+            "custom_source_scheduler_sync": False,
             "internal_sightings": True,
             "enterprise_onboarding": is_enterprise,
             "enterprise_siem_templates": is_enterprise,
@@ -196,10 +197,17 @@ def test_connector_connection(conn_id: int, db: Session = Depends(get_db), _user
         raise HTTPException(status_code=404, detail="Connector not found")
 
     if not conn.endpoint_url:
-        conn.health_status = "healthy"
+        conn.health_status = "pull_ready"
         conn.last_error = None
         db.commit()
-        return {"status": "ok", "mode": "pull_endpoint_ready", "message": "Pull export endpoint ready (no outbound push target configured)"}
+        return {
+            "status": "pull_endpoint_ready",
+            "mode": "pull_endpoint_ready",
+            "policy_validated": True,
+            "live_connection_tested": False,
+            "tls_verified": False,
+            "message": "Pull export endpoint ready (no outbound push target configured)",
+        }
 
     parts = urlsplit(conn.endpoint_url)
     host = (parts.hostname or "").lower()
@@ -212,10 +220,18 @@ def test_connector_connection(conn_id: int, db: Session = Depends(get_db), _user
         db.commit()
         raise HTTPException(status_code=400, detail=f"SSRF / Egress policy blocked target: {exc}") from exc
 
-    conn.health_status = "healthy"
+    conn.health_status = "policy_validated"
     conn.last_error = None
     db.commit()
-    return {"status": "ok", "host": host, "tls_verified": True, "dns_rebinding_check": "passed"}
+    return {
+        "status": "policy_validated",
+        "host": host,
+        "policy_validated": True,
+        "dns_rebinding_check": "passed",
+        "live_connection_tested": False,
+        "tls_verified": False,
+        "note": "Egress policy and public DNS verified; live outbound TLS/HTTP handshake was not performed",
+    }
 
 
 @router.post("/connect/connectors/{conn_id}/dry-run")
@@ -224,10 +240,10 @@ def dry_run_connector(conn_id: int, db: Session = Depends(get_db), _user: User =
     if conn is None:
         raise HTTPException(status_code=404, detail="Connector not found")
     conn.dry_run_ok = True
-    conn.last_sync_at = datetime.now(UTC)
     db.commit()
     return {
         "id": conn.id,
+        "status": "dry_run_preview",
         "dry_run_ok": True,
         "ioc_types": conn.ioc_types,
         "min_confidence": conn.min_confidence,
@@ -241,11 +257,10 @@ def retry_connector(conn_id: int, db: Session = Depends(get_db), _user: User = D
     conn = db.get(IntegrationConnector, conn_id)
     if conn is None:
         raise HTTPException(status_code=404, detail="Connector not found")
-    conn.last_sync_at = datetime.now(UTC)
-    conn.health_status = "healthy" if conn.dry_run_ok else "not_run"
+    conn.health_status = "pending_retry"
     conn.last_error = None
     db.commit()
-    return {"id": conn.id, "health_status": conn.health_status}
+    return {"id": conn.id, "status": "queued_for_retry", "health_status": conn.health_status}
 
 
 @router.delete("/connect/connectors/{conn_id}")
@@ -264,6 +279,8 @@ def disconnect_connector(conn_id: int, db: Session = Depends(get_db), user: User
 def list_custom_sources(db: Session = Depends(get_db), _user: User = Depends(require_role("viewer"))) -> dict[str, Any]:
     rows = db.scalars(select(CustomSourceDef).order_by(CustomSourceDef.id.desc())).all()
     return {
+        "sync_support": "PARTIAL",
+        "sync_note": "CustomSourceDef schema and preview are implemented; background scheduler ingestion is not wired yet.",
         "custom_sources": [
             {
                 "id": r.id,
@@ -306,7 +323,12 @@ def create_custom_source(body: CustomSourceCreateRequest, db: Session = Depends(
     db.flush()
     append_audit_log(db, user.id, user.username, "custom_source.create", "custom_source", str(src.id), {"host": host, "format": body.source_format})
     db.commit()
-    return {"id": src.id, "allowed_host": host}
+    return {
+        "id": src.id,
+        "allowed_host": host,
+        "sync_support": "PARTIAL",
+        "sync_note": "Saved in CustomSourceDef; background scheduler sync is not wired yet.",
+    }
 
 
 @router.post("/connect/custom-sources/preview")

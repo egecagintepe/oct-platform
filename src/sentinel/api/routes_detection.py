@@ -123,9 +123,11 @@ def export_detection_rule(rule_id: int, db: Session = Depends(get_db), _user: Us
 
 @router.get("/maintenance/status")
 def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(require_role("viewer"))) -> dict[str, Any]:
-    """Return real persisted maintenance, audit, SBOM, and release/rollback status (DB first, file fallback)."""
+    """Return real persisted maintenance, audit, SBOM, and release/rollback status (DB first, verified file fallback)."""
     rec = db.scalar(select(MaintenanceRecord).order_by(MaintenanceRecord.id.desc()))
     if rec is not None:
+        pip_txt = "scan_failed" if rec.pip_audit_vulns < 0 else f"{rec.pip_audit_vulns} vulns"
+        npm_txt = "scan_failed" if rec.npm_audit_vulns < 0 else f"{rec.npm_audit_vulns} vulns"
         return {
             "installed_version": rec.installed_version,
             "available_update": rec.available_update,
@@ -133,7 +135,7 @@ def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(
             "renovate_min_release_age_days": rec.renovate_min_release_age_days,
             "sbom_components": rec.sbom_components,
             "sbom_generated_at": rec.recorded_at.isoformat(),
-            "security_status": f"pip-audit: {rec.pip_audit_vulns} vulns | npm-audit: {rec.npm_audit_vulns} vulns",
+            "security_status": f"pip-audit: {pip_txt} | npm-audit: {npm_txt}",
             "signing_status": (
                 "Ed25519 local test verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL"
                 if rec.signing_verified
@@ -149,24 +151,29 @@ def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(
     if state_path.exists():
         try:
             data = json.loads(state_path.read_text(encoding="utf-8"))
-            return {
-                "installed_version": data.get("installed_version", __version__),
-                "available_update": data.get("available_update"),
-                "update_channel": data.get("update_channel", "Renovate PR + CI + Staging + Manual Promotion"),
-                "renovate_min_release_age_days": data.get("renovate_min_release_age_days", 7),
-                "sbom_components": data.get("sbom_components", 0),
-                "sbom_generated_at": data.get("last_check_at"),
-                "security_status": f"pip-audit: {data.get('pip_audit_vulns', 'unknown')} vulns | npm-audit: {data.get('npm_audit_vulns', 'unknown')} vulns",
-                "signing_status": (
-                    "Ed25519 local test verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL"
-                    if data.get("signing_verified")
-                    else "Not verified"
-                ),
-                "last_successful_release": data.get("last_successful_release"),
-                "last_failed_update": data.get("last_failed_update"),
-                "rollback_history": data.get("rollback_history", []),
-                "feed_vs_software_separated": True,
-            }
+            if data.get("installed_version") == __version__:
+                pip_v = data.get("pip_audit_vulns", -1)
+                npm_v = data.get("npm_audit_vulns", -1)
+                pip_txt = "scan_failed" if not isinstance(pip_v, int) or pip_v < 0 else f"{pip_v} vulns"
+                npm_txt = "scan_failed" if not isinstance(npm_v, int) or npm_v < 0 else f"{npm_v} vulns"
+                return {
+                    "installed_version": __version__,
+                    "available_update": data.get("available_update"),
+                    "update_channel": data.get("update_channel", "Renovate PR + CI + Staging + Manual Promotion"),
+                    "renovate_min_release_age_days": data.get("renovate_min_release_age_days", 7),
+                    "sbom_components": data.get("sbom_components", 0),
+                    "sbom_generated_at": data.get("last_check_at"),
+                    "security_status": f"pip-audit: {pip_txt} | npm-audit: {npm_txt}",
+                    "signing_status": (
+                        "Ed25519 local test verified; corporate KMS/OIDC cosign BLOCKED_EXTERNAL"
+                        if data.get("signing_verified")
+                        else "Not verified"
+                    ),
+                    "last_successful_release": data.get("last_successful_release"),
+                    "last_failed_update": data.get("last_failed_update"),
+                    "rollback_history": data.get("rollback_history", []),
+                    "feed_vs_software_separated": True,
+                }
         except Exception:
             pass
 
@@ -184,3 +191,27 @@ def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(
         "rollback_history": [],
         "feed_vs_software_separated": True,
     }
+
+
+@router.post("/maintenance/record")
+def record_maintenance_run(
+    body: dict[str, Any],
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("admin")),
+) -> dict[str, Any]:
+    """Persist a verified maintenance pipeline run to PostgreSQL."""
+    rec = MaintenanceRecord(
+        installed_version=str(body.get("installed_version") or __version__)[:32],
+        available_update=body.get("available_update"),
+        sbom_components=int(body.get("sbom_components") or 0),
+        pip_audit_vulns=int(body.get("pip_audit_vulns") if body.get("pip_audit_vulns") is not None else -1),
+        npm_audit_vulns=int(body.get("npm_audit_vulns") if body.get("npm_audit_vulns") is not None else -1),
+        signing_verified=bool(body.get("signing_verified", False)),
+        last_successful_release=body.get("last_successful_release"),
+        last_failed_update=body.get("last_failed_update"),
+        rollback_history=list(body.get("rollback_history") or []),
+    )
+    db.add(rec)
+    append_audit_log(db, user.id, user.username, "maintenance.record", "maintenance", rec.installed_version)
+    db.commit()
+    return {"id": rec.id, "installed_version": rec.installed_version}

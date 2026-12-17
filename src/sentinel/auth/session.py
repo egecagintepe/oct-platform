@@ -85,6 +85,7 @@ def get_current_user(
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked service token")
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Inactive token owner")
+        request.state.service_token_scopes = {str(s).strip() for s in (svc.scopes or []) if str(s).strip()}
         return user
 
     # 2. Cookie server-side session - single joined query
@@ -109,11 +110,37 @@ def get_current_user(
 
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User inactive")
+    request.state.service_token_scopes = None
     return user
 
 
+def _required_scope_for_request(method: str, path: str) -> str | None:
+    """Deny-by-default scope policy for Bearer ServiceToken requests."""
+    if method == "POST" and path in ("/api/v1/lookup", "/api/v1/lookup/bulk", "/api/v1/normalize/preview"):
+        return "lookup:read"
+    if method == "GET" and (path == "/api/v1/observables" or path.startswith("/api/v1/observables/")):
+        return "lookup:read"
+    if method == "GET" and (path.startswith("/api/v1/exports/") or path.startswith("/api/v1/taxii2")):
+        return "export:read"
+    if method == "POST" and path == "/api/v1/internal/sightings":
+        return "sightings:write"
+    if method == "GET" and path == "/api/v1/internal/sightings":
+        return "sightings:read"
+    if method == "POST" and path.startswith("/api/v1/sources/") and path.endswith("/sync"):
+        return "sources:sync"
+    return None
+
+
 def require_role(min_role: str):
-    def _dep(user: User = Depends(get_current_user)) -> User:
+    def _dep(request: Request, user: User = Depends(get_current_user)) -> User:
+        token_scopes: set[str] | None = getattr(request.state, "service_token_scopes", None)
+        if token_scopes is not None:
+            needed = _required_scope_for_request(request.method, request.url.path)
+            if not needed or needed not in token_scopes:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"ServiceToken denied: missing required scope '{needed or 'interactive_session_required'}'",
+                )
         if ROLE_HIERARCHY.get(user.role, 0) < ROLE_HIERARCHY.get(min_role, 999):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Requires role >= {min_role}")
         return user
