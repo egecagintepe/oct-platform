@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -19,7 +18,11 @@ from sentinel.auth.passwords import hash_token
 from sentinel.auth.session import require_role
 from sentinel.connect.catalog import CATALOG_BY_KEY, CONNECTOR_CATALOG, generate_connector_config
 from sentinel.core.normalize import NormalizationError, normalize_observable
-from sentinel.ingest.http_client import EgressPolicyError, assert_public_dns_resolution, fetch_feed_bytes, validate_egress_target
+from sentinel.ingest.http_client import (
+    EgressPolicyError,
+    assert_public_dns_resolution,
+    validate_egress_target,
+)
 from sentinel.store.config import get_settings
 from sentinel.store.db import get_db
 from sentinel.store.models import CustomSourceDef, IntegrationConnector, InternalSighting, User

@@ -12,12 +12,15 @@ from sentinel.automation.engine import decide_approval, execute_rule, simulate_r
 from sentinel.export.formats import query_export_eligible_claims, render_export, sanitize_csv_cell
 from sentinel.ingest.http_client import FetchResponse
 from sentinel.ingest.pipeline import run_source_sync
-from sentinel.services.velocity import add_allowlist_entry, analyze_local_log_stream, evaluate_watchlists
+from sentinel.services.velocity import (
+    add_allowlist_entry,
+    analyze_local_log_stream,
+    evaluate_watchlists,
+)
 from sentinel.sources.adapters import AwsIpRangesAdapter, SpamhausDropAdapter
 from sentinel.store.bootstrap import seed_database
 from sentinel.store.db import get_session_factory
 from sentinel.store.models import (
-    Approval,
     AutomationRuleVersion,
     SourceCheckpoint,
     User,
@@ -77,7 +80,7 @@ async def test_phase03_04_05_end_to_end() -> None:
         session.flush()
         session.add(WatchlistItem(watchlist_id=wl.id, observable_key="cidr:1.10.16.0/20", obs_type="cidr"))
         session.commit()
-        hits1 = evaluate_watchlists(session)
+        evaluate_watchlists(session)
         hits2 = evaluate_watchlists(session)
         assert hits2 == 0  # Deduped!
 

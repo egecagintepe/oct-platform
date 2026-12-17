@@ -51,7 +51,12 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "B", "S", "UP", "ASYNC"]
-ignore = ["S101"]  # assert allowed in tests; we enforce S101 separately or via per-file-ignores
+# S101: assert is used in tests. E501: line length is not enforced (no auto-formatter is used in this repo).
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency-injection idiom (official FastAPI guidance for B008).
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Cookie", "fastapi.Header", "fastapi.File", "sentinel.auth.session.require_role"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S108"]
@@ -63,9 +68,14 @@ warn_return_any = true
 warn_unused_configs = true
 mypy_path = "src"
 
+[[tool.mypy.overrides]]
+module = ["stix2", "yaml"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "integration: requires PostgreSQL database",
     "live_feed: requires external network access to approved feeds",

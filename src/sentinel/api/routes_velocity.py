@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -12,10 +11,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from sentinel.audit.logger import append_audit_log
-from sentinel.auth.session import get_current_user, require_role
+from sentinel.auth.session import require_role
 from sentinel.core.normalize import NormalizationError, normalize_observable
 from sentinel.services.lookup import lookup_observable
-from sentinel.services.velocity import add_allowlist_entry, analyze_local_log_stream, evaluate_watchlists
+from sentinel.services.velocity import (
+    add_allowlist_entry,
+    analyze_local_log_stream,
+    evaluate_watchlists,
+)
 from sentinel.store.db import get_db
 from sentinel.store.models import (
     Investigation,

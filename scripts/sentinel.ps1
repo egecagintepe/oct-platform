@@ -1,6 +1,6 @@
 param(
     [Parameter(Position=0)]
-    [ValidateSet("doctor", "up", "down", "smoke", "test", "sync", "demo", "benchmark", "backup", "restore-test", "package")]
+    [ValidateSet("doctor", "up", "down", "smoke", "test", "sync", "benchmark", "backup", "restore-test", "package")]
     [string]$Command = "doctor"
 )
 
@@ -10,7 +10,7 @@ $ComposeFile = Join-Path $RepoRoot "deploy/compose/docker-compose.yml"
 $EnvFile = Join-Path $RepoRoot ".env"
 
 function Invoke-Doctor {
-    Write-Host "=== Sentinel Preflight Doctor ===" -ForegroundColor Cyan
+    Write-Host "=== OCT Preflight Doctor ===" -ForegroundColor Cyan
     $checks = @()
     $checks += [PSCustomObject]@{ Check = "Docker"; OK = [bool](Get-Command docker -ErrorAction SilentlyContinue) }
     $checks += [PSCustomObject]@{ Check = "uv"; OK = [bool](Get-Command uv -ErrorAction SilentlyContinue) }
@@ -45,10 +45,6 @@ switch ($Command) {
         try { uv run pytest -v } finally { Pop-Location }
     }
     "sync" { docker compose -p sentinel -f $ComposeFile --env-file $EnvFile exec worker python -m sentinel.ingest.cli sync-approved }
-    "demo" {
-        Push-Location $RepoRoot
-        try { uv run python -m sentinel.services.demo_runner } finally { Pop-Location }
-    }
     "benchmark" {
         docker compose -p sentinel -f $ComposeFile --env-file $EnvFile exec api python -m sentinel.store.benchmark
     }

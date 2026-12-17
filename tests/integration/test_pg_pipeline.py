@@ -13,7 +13,13 @@ from sentinel.services.lookup import lookup_observable
 from sentinel.sources.adapters import CertPlAdapter, FeodoTrackerAdapter, SpamhausDropAdapter
 from sentinel.store.bootstrap import seed_database
 from sentinel.store.db import get_session_factory
-from sentinel.store.models import Allowlist, EvidenceCurrent, EvidenceEvent, Observable, Source, SourceCheckpoint
+from sentinel.store.models import (
+    Allowlist,
+    EvidenceCurrent,
+    EvidenceEvent,
+    Observable,
+    SourceCheckpoint,
+)
 
 
 @pytest.mark.integration

@@ -174,7 +174,7 @@ def get_maintenance_status(db: Session = Depends(get_db), _user: User = Depends(
                     "rollback_history": data.get("rollback_history", []),
                     "feed_vs_software_separated": True,
                 }
-        except Exception:
+        except Exception:  # noqa: S110 - unreadable legacy state falls through to the explicit "not_run" response
             pass
 
     return {
@@ -204,8 +204,8 @@ def record_maintenance_run(
         installed_version=str(body.get("installed_version") or __version__)[:32],
         available_update=body.get("available_update"),
         sbom_components=int(body.get("sbom_components") or 0),
-        pip_audit_vulns=int(body.get("pip_audit_vulns") if body.get("pip_audit_vulns") is not None else -1),
-        npm_audit_vulns=int(body.get("npm_audit_vulns") if body.get("npm_audit_vulns") is not None else -1),
+        pip_audit_vulns=int(body["pip_audit_vulns"]) if body.get("pip_audit_vulns") is not None else -1,
+        npm_audit_vulns=int(body["npm_audit_vulns"]) if body.get("npm_audit_vulns") is not None else -1,
         signing_verified=bool(body.get("signing_verified", False)),
         last_successful_release=body.get("last_successful_release"),
         last_failed_update=body.get("last_failed_update"),

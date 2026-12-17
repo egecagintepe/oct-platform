@@ -8,6 +8,13 @@
   <strong>Self-Hosted Threat Intelligence, IOC Enrichment &amp; Fail-Closed SOC Automation</strong>
 </p>
 
+<p align="center">
+  <a href=".github/workflows/ci.yml"><img src="https://github.com/egecagintepe/oct-platform/actions/workflows/ci.yml/badge.svg" alt="OCT CI" /></a>
+  <a href=".github/workflows/security.yml"><img src="https://github.com/egecagintepe/oct-platform/actions/workflows/security.yml/badge.svg" alt="Security &amp; SBOM" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.1.0--rc-blue" alt="Release v1.1.0" /></a>
+  <a href="THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/badge/license-pending%20authorization-lightgrey" alt="License Pending" /></a>
+</p>
+
 OCT normalizes, enriches, and correlates indicators of compromise inside an isolated PostgreSQL 17 + FastAPI + React/TypeScript workspace without leaking internal sightings, queries, or logs to external services.
 
 > **License Status:** An open-source `LICENSE` file is pending formal release authorization and will be added prior to public repository publication. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSE_NOTICES.md](LICENSE_NOTICES.md) for software and threat-feed attributions.
@@ -141,8 +148,8 @@ oct-platform/
 
 ## Governance & Documentation
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) • [SECURITY.md](SECURITY.md) • [CHANGELOG.md](CHANGELOG.md) • [ROADMAP.md](ROADMAP.md) • [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- [DEPLOYMENT.md](DEPLOYMENT.md) • [API_INTEGRATION.md](API_INTEGRATION.md) • [MAINTENANCE.md](MAINTENANCE.md) • [BACKUP_RESTORE.md](BACKUP_RESTORE.md)
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) • [CONTRIBUTING.md](CONTRIBUTING.md) • [SECURITY.md](SECURITY.md) • [CHANGELOG.md](CHANGELOG.md) • [ROADMAP.md](ROADMAP.md) • [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- [QUICKSTART.md](QUICKSTART.md) • [DEPLOYMENT.md](DEPLOYMENT.md) • [API_INTEGRATION.md](API_INTEGRATION.md) • [MAINTENANCE.md](MAINTENANCE.md) • [BACKUP_RESTORE.md](BACKUP_RESTORE.md) • [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
 *Author & Maintainer: Ege Çağın Tepe*

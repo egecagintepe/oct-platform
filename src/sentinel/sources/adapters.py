@@ -676,4 +676,4 @@ ADAPTER_REGISTRY: dict[str, Any] = {
 
 
 def stable_claim_hash(source_id: str, value: str) -> str:
-    return hashlib.sha256(f"{source_id}:{value}".encode("utf-8")).hexdigest()[:32]
+    return hashlib.sha256(f"{source_id}:{value}".encode()).hexdigest()[:32]

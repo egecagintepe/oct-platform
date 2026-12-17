@@ -6,10 +6,7 @@ import hashlib
 import hmac
 import http.server
 import json
-import smtplib
-import socketserver
 import threading
-from pathlib import Path
 
 import httpx
 import pytest
@@ -18,7 +15,7 @@ from sqlalchemy import select
 from sentinel.automation.engine import decide_approval, execute_rule, simulate_rule
 from sentinel.store.bootstrap import seed_database
 from sentinel.store.db import get_session_factory
-from sentinel.store.models import AutomationRuleVersion, NotificationDelivery, User
+from sentinel.store.models import AutomationRuleVersion, User
 
 
 @pytest.mark.integration

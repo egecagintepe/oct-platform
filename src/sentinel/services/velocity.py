@@ -11,16 +11,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from sentinel.audit.logger import append_audit_log
-from sentinel.core.normalize import NormalizationError, extract_observables, normalize_observable
+from sentinel.core.normalize import extract_observables, normalize_observable
 from sentinel.ingest.pipeline import recompute_observable_assessment
 from sentinel.services.lookup import lookup_observable
 from sentinel.store.models import (
     Allowlist,
-    Investigation,
-    InvestigationItem,
-    Note,
     Observable,
-    SavedSearch,
     Watchlist,
     WatchlistHit,
     WatchlistItem,
@@ -108,7 +104,7 @@ def evaluate_watchlists(session: Session) -> int:
         if obs is None:
             continue
 
-        dedup_key = hashlib.sha256(f"{wl.id}:{obs.id}:active".encode("utf-8")).hexdigest()[:48]
+        dedup_key = hashlib.sha256(f"{wl.id}:{obs.id}:active".encode()).hexdigest()[:48]
         existing = session.scalar(select(WatchlistHit).where(WatchlistHit.dedup_key == dedup_key))
         if existing is None:
             session.add(

@@ -18,7 +18,6 @@ from sentinel.export.formats import query_export_eligible_claims, render_export
 from sentinel.store.db import get_db
 from sentinel.store.models import (
     Approval,
-    AutomationExecution,
     AutomationRuleVersion,
     ExportSnapshot,
     NotificationDelivery,

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from sentinel.ingest.http_client import EgressPolicyError, assert_public_dns_resolution, validate_egress_target
+from sentinel.ingest.http_client import (
+    EgressPolicyError,
+    assert_public_dns_resolution,
+    validate_egress_target,
+)
 
 
 def test_egress_blocks_http_and_unapproved_host() -> None:

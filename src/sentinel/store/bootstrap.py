@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import secrets
 import sys
+from typing import cast
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -359,9 +361,9 @@ def seed_database(session: Session) -> None:
                 )
             )
         else:
-            existing.allowed_hosts = src_data["allowed_hosts"]
+            existing.allowed_hosts = cast(list[str], src_data["allowed_hosts"])
 
-    for idx, (rule_key, name, trigger, cond, actions) in enumerate(INITIAL_AUTOMATION_TEMPLATES, start=1):
+    for _idx, (rule_key, name, trigger, cond, actions) in enumerate(INITIAL_AUTOMATION_TEMPLATES, start=1):
         exists = session.scalar(select(AutomationRuleVersion).where(AutomationRuleVersion.rule_key == rule_key))
         if exists is None:
             session.add(

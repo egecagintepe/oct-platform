@@ -23,36 +23,36 @@ def test_v11_service_token_scopes_connector_honesty_and_maintenance_db() -> None
     r = client.post("/api/v1/auth/login", json={"username": "v11_admin", "password": "V11StrongPass!2026"})
     assert r.status_code == 200
     csrf = r.json()["csrf_token"]
-    H = {"X-CSRF-Token": csrf}
+    csrf_hdr = {"X-CSRF-Token": csrf}
 
     # 1. Create export-only ServiceToken owned by admin
-    rtok = client.post("/api/v1/service-tokens", json={"name": "export-only", "scopes": ["export:read"]}, headers=H)
+    rtok = client.post("/api/v1/service-tokens", json={"name": "export-only", "scopes": ["export:read"]}, headers=csrf_hdr)
     assert rtok.status_code == 200
     tok = rtok.json()["token_once"]
-    AH = {"Authorization": f"Bearer {tok}"}
+    auth_hdr = {"Authorization": f"Bearer {tok}"}
 
     # Export works, admin/lookup/sync/connector/maintenance denied (403)
-    assert client.get("/api/v1/exports/json", headers=AH).status_code == 200
-    assert client.post("/api/v1/service-tokens", json={"name": "esc", "scopes": ["lookup:read"]}, headers=AH).status_code == 403
-    assert client.post("/api/v1/lookup", json={"query": "1.1.1.1"}, headers=AH).status_code == 403
-    assert client.post("/api/v1/connect/connectors", json={"product_key": "webhook", "name": "x"}, headers=AH).status_code == 403
-    assert client.post("/api/v1/maintenance/record", json={"installed_version": "1.1.0"}, headers=AH).status_code == 403
+    assert client.get("/api/v1/exports/json", headers=auth_hdr).status_code == 200
+    assert client.post("/api/v1/service-tokens", json={"name": "esc", "scopes": ["lookup:read"]}, headers=auth_hdr).status_code == 403
+    assert client.post("/api/v1/lookup", json={"query": "1.1.1.1"}, headers=auth_hdr).status_code == 403
+    assert client.post("/api/v1/connect/connectors", json={"product_key": "webhook", "name": "x"}, headers=auth_hdr).status_code == 403
+    assert client.post("/api/v1/maintenance/record", json={"installed_version": "1.1.0"}, headers=auth_hdr).status_code == 403
 
     # 2. Connector test/dry-run/retry honesty & CustomSource PARTIAL label
-    c = client.post("/api/v1/connect/connectors", json={"product_key": "webhook", "name": "Pull Test", "endpoint_url": ""}, headers=H)
+    c = client.post("/api/v1/connect/connectors", json={"product_key": "webhook", "name": "Pull Test", "endpoint_url": ""}, headers=csrf_hdr)
     assert c.status_code == 200
     cid = c.json()["id"]
 
-    t_res = client.post(f"/api/v1/connect/connectors/{cid}/test", headers=H)
+    t_res = client.post(f"/api/v1/connect/connectors/{cid}/test", headers=csrf_hdr)
     assert t_res.status_code == 200
     assert t_res.json()["tls_verified"] is False
     assert t_res.json()["live_connection_tested"] is False
 
-    d_res = client.post(f"/api/v1/connect/connectors/{cid}/dry-run", headers=H)
+    d_res = client.post(f"/api/v1/connect/connectors/{cid}/dry-run", headers=csrf_hdr)
     assert d_res.status_code == 200
     assert d_res.json()["status"] == "dry_run_preview"
 
-    r_res = client.post(f"/api/v1/connect/connectors/{cid}/retry", headers=H)
+    r_res = client.post(f"/api/v1/connect/connectors/{cid}/retry", headers=csrf_hdr)
     assert r_res.status_code == 200
     assert r_res.json()["health_status"] == "pending_retry"
 
@@ -64,7 +64,7 @@ def test_v11_service_token_scopes_connector_honesty_and_maintenance_db() -> None
     m_rec = client.post(
         "/api/v1/maintenance/record",
         json={"installed_version": "1.1.0", "pip_audit_vulns": -1, "npm_audit_vulns": 0, "sbom_components": 92, "signing_verified": True},
-        headers=H,
+        headers=csrf_hdr,
     )
     assert m_rec.status_code == 200
     m_st = client.get("/api/v1/maintenance/status")

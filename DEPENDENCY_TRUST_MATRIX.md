@@ -1,6 +1,6 @@
-# Dependency Trust Matrix — Operation Sentinel V1.0 RC
+# Dependency Trust Matrix — OCT V1.1
 
-**Last Verified:** 2026-12-15  
+**Last Verified:** 2026-12-17  
 **Scan Status:** `pip-audit`: 0 known CVEs | `npm audit`: 0 known CVEs
 
 | Component | Ecosystem | Version / Constraint | License | Maintainer / Backing | Known CVEs | Exit / Fallback Plan |

@@ -423,14 +423,14 @@ async def run_source_sync(
                 }
             )
 
-        ev_stmt = pg_insert(EvidenceCurrent).values(ev_values)
-        ev_stmt = ev_stmt.on_conflict_do_update(
+        ev_insert = pg_insert(EvidenceCurrent).values(ev_values)
+        ev_stmt = ev_insert.on_conflict_do_update(
             constraint="uq_evidence_claim_obs",
             set_={
                 "last_seen_in_feed": now,
                 "state": "active",
-                "threat_label": ev_stmt.excluded.threat_label,
-                "expires_at": ev_stmt.excluded.expires_at,
+                "threat_label": ev_insert.excluded.threat_label,
+                "expires_at": ev_insert.excluded.expires_at,
             },
         ).returning(EvidenceCurrent.id, EvidenceCurrent.first_seen_at, EvidenceCurrent.claim_key, EvidenceCurrent.threat_label)
 

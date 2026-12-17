@@ -1,4 +1,4 @@
-.PHONY: doctor up down smoke test sync demo benchmark backup restore-test package
+.PHONY: doctor up down smoke test sync benchmark backup restore-test package
 
 COMPOSE := docker compose -p sentinel -f deploy/compose/docker-compose.yml --env-file .env
 
@@ -19,9 +19,6 @@ test:
 
 sync:
 	$(COMPOSE) exec worker python -m sentinel.ingest.cli sync-approved
-
-demo:
-	@powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sentinel.ps1 demo
 
 benchmark:
 	@powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sentinel.ps1 benchmark

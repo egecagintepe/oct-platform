@@ -32,7 +32,7 @@ from sentinel.auth.session import (
     get_current_user,
     require_role,
 )
-from sentinel.core.normalize import NormalizationError, extract_observables, normalize_observable
+from sentinel.core.normalize import NormalizationError, extract_observables
 from sentinel.jobs.queue import enqueue_job
 from sentinel.services.lookup import bulk_lookup, lookup_observable
 from sentinel.store.config import get_settings
@@ -400,7 +400,7 @@ def create_app() -> FastAPI:
                     "entry_hash": l.entry_hash,
                     "created_at": l.created_at.isoformat(),
                 }
-                for l in logs
+                for l in logs  # noqa: E741
             ]
         }
 

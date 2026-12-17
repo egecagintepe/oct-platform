@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import socket
-import time
 
 from sentinel.ingest.pipeline import run_source_sync
 from sentinel.jobs.queue import claim_next_job, complete_job, fail_job

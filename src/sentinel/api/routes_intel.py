@@ -10,7 +10,15 @@ from sqlalchemy.orm import Session
 
 from sentinel.auth.session import require_role
 from sentinel.store.db import get_db
-from sentinel.store.models import Entity, EvidenceCurrent, EvidenceEvent, Observable, Relationship, Source, User
+from sentinel.store.models import (
+    Entity,
+    EvidenceCurrent,
+    EvidenceEvent,
+    Observable,
+    Relationship,
+    Source,
+    User,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["extended-intel"])
 

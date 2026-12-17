@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from sentinel.store.config import get_settings
@@ -18,7 +18,7 @@ _engine = None
 _session_factory = None
 
 
-def get_engine():
+def get_engine() -> Engine:
     global _engine
     if _engine is None:
         settings = get_settings()
@@ -32,7 +32,7 @@ def get_engine():
     return _engine
 
 
-def get_session_factory():
+def get_session_factory() -> sessionmaker[Session]:
     global _session_factory
     if _session_factory is None:
         _session_factory = sessionmaker(
@@ -44,7 +44,7 @@ def get_session_factory():
     return _session_factory
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     factory = get_session_factory()
     with factory() as session:
         yield session

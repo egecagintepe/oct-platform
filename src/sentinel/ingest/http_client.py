@@ -108,7 +108,7 @@ async def fetch_feed_bytes(
                     if resp.status in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
                         retry_after = resp.headers.get("Retry-After")
                         delay = float(retry_after) if retry_after and retry_after.isdigit() else (0.5 * (2**attempt))
-                        jitter = random.uniform(0.05, 0.35)
+                        jitter = random.uniform(0.05, 0.35)  # noqa: S311 - retry jitter, not security-sensitive
                         await asyncio.sleep(min(delay, 10.0) + jitter)
                         continue
 
@@ -133,7 +133,7 @@ async def fetch_feed_bytes(
             last_exc = exc
             if attempt >= max_retries - 1:
                 raise
-            await asyncio.sleep(min(0.5 * (2**attempt), 5.0) + random.uniform(0.05, 0.25))
+            await asyncio.sleep(min(0.5 * (2**attempt), 5.0) + random.uniform(0.05, 0.25))  # noqa: S311 - retry jitter
 
     assert last_exc is not None
     raise last_exc

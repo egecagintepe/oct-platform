@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import sys
 
 from sentinel.core.normalize import normalize_observable
 from sentinel.export.formats import query_export_eligible_claims, render_export
@@ -51,8 +50,8 @@ def main() -> None:
     factory = get_session_factory()
     with factory() as session:
         if args.cmd == "lookup":
-            res = lookup_observable(session, args.ioc)
-            print(json.dumps({"obs_type": res.obs_type, "defanged": res.defanged_value, "match_kind": res.match_kind.value, "assessment": res.assessment}, indent=2))
+            lk = lookup_observable(session, args.ioc)
+            print(json.dumps({"obs_type": lk.obs_type, "defanged": lk.defanged_value, "match_kind": lk.match_kind.value, "assessment": lk.assessment}, indent=2))
         elif args.cmd == "bulk":
             print(json.dumps(bulk_lookup(session, args.iocs), indent=2))
         elif args.cmd == "export":

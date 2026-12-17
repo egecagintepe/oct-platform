@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from fastapi import Cookie, Depends, Header, HTTPException, Request, status
@@ -131,7 +132,7 @@ def _required_scope_for_request(method: str, path: str) -> str | None:
     return None
 
 
-def require_role(min_role: str):
+def require_role(min_role: str) -> Callable[..., User]:
     def _dep(request: Request, user: User = Depends(get_current_user)) -> User:
         token_scopes: set[str] | None = getattr(request.state, "service_token_scopes", None)
         if token_scopes is not None:

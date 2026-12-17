@@ -1,4 +1,4 @@
-# Quickstart Guide — Operation Sentinel
+# Quickstart Guide — OCT (Open Cyber Threat Platform)
 
 **Local Web UI:** `http://127.0.0.1:18400`  
 **API Base:** `http://127.0.0.1:18400/api/v1`

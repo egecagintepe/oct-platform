@@ -2,6 +2,15 @@
 
 All notable changes to **OCT (Open Cyber Threat Platform)** are documented in this file.
 
+## [1.1.0] — 2026-12-17
+
+### Security & Reliability
+- **ServiceToken Scope Enforcement:** Deny-by-default scope enforcement in `src/sentinel/auth/session.py` (`lookup:read`, `export:read`, `sightings:write`, `sources:sync`).
+- **Fail-Closed Maintenance Gate:** `scripts/maintenance_pipeline.py` enforces exit codes and outputs of `pytest`, `pip-audit`, `npm audit`, CycloneDX SBOM, and Ed25519 signature verification; persists state to PostgreSQL `maintenance_records` (`0004_maintenance_state`).
+- **Connector & Source Honesty:** Separated egress-policy/DNS validation from live TLS/HTTP checks (`tls_verified=false` unless handshake runs); labeled `CustomSourceDef` scheduler sync as `PARTIAL`.
+- **Resilience & Performance:** Single-`JOIN` auth queries, bounded SQLAlchemy pool (`pool_size=10, max_overflow=10` for PostgreSQL `max_connections=100`), Docker DNS `resolver 127.0.0.11` in Nginx, exponential backoff + jitter with `429 Retry-After` in `http_client.py`.
+- **Interoperability:** Added `cortex_xsoar`, `shuffle`, `tines`, `thehive` catalog templates, `txt` and `cef` exports, `splunk_csv` formula neutralization, and `CODE_OF_CONDUCT.md` / `BACKUP_RESTORE.md`.
+
 ## [1.0.0] — 2026-12-15
 
 ### Added

@@ -1,6 +1,6 @@
-# Architecture — Operation Sentinel
+# Architecture — OCT (Open Cyber Threat Platform)
 
-Sentinel is a modular monolith in Python 3.13 backed by PostgreSQL 17 and a React/TypeScript UI (`Mocha Light` / `Obsidian Dark`).
+OCT is a modular monolith in Python 3.13 backed by PostgreSQL 17 and a React/TypeScript UI (`Mocha Light` / `Obsidian Dark`).
 
 ## Network & Egress Isolation
 - `sentinel_internal` (`internal: true`): Hosts `postgres`, `api`, `worker`, `scheduler`, `migrate`. Zero direct internet access.
@@ -14,5 +14,5 @@ Sentinel is a modular monolith in Python 3.13 backed by PostgreSQL 17 and a Reac
 - `jobs/`: `FOR UPDATE SKIP LOCKED` PostgreSQL job queue with lease expiry and monotonic fencing tokens.
 - `services/`: Local lookup (exact + GiST CIDR containment + domain suffix), watchlists, investigations, allowlists, and streaming local log analyzer (`egress=0`).
 - `automation/`: 10 declarative SOC templates, dry-run simulation, cooldowns, notification dedup, and payload-hash-bound approvals.
-- `export/`: Fail-closed, license-aware export engine (`json`, `jsonl`, `csv` formula-safe, `stix2`, `wazuh_cdb`, `zeek_intel`, `suricata_iprep`, `splunk_csv`, `elastic_ndjson`).
+- `export/`: Fail-closed, license-aware export engine (`json`, `jsonl`, `csv` formula-safe, `txt`, `cef`, `stix2`, `wazuh_cdb`, `zeek_intel`, `suricata_iprep`, `splunk_csv`, `elastic_ndjson`) + read-only `TAXII 2.1`.
 - `auth/` & `audit/`: Argon2id + server-side sessions + CSRF + RBAC (`viewer`, `analyst`, `lead`, `admin`, `service`) + hash-chained `audit_logs`.

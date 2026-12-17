@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from datetime import UTC, datetime
 
 from sentinel.connect.catalog import CATALOG_BY_KEY, generate_connector_config
